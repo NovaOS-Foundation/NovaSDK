@@ -1,0 +1,43 @@
+# Dossier MOE · Lot 03
+
+[English](README.en.md) · [Reproduction](replay.md) · [Mesures et SHA-256](qualification.json) · [Tailles et alignements](layouts.json)
+
+**Décision demandée.** Valider l’extraction autonome au périmètre ci-dessous. Le monorepo continue à construire sa copie. Aucun raccordement, retrait ni changement de contrat dans ce lot.
+
+## Périmètre et provenance
+
+Les [chemins](scope.json) et les [123 fichiers avec mode, blob, taille et empreinte](inventory.json) fixent le périmètre. La [référence verrouillée](source.lock.json) est NovaOS `ba398f73d57c37738fabfc0e0f1fae6bbee55532`. Les 123 fichiers sont identiques à cette base. La racine reprend la licence MIT et les notices importées restent intactes. Aucun moteur MPL ni nouvelle dépendance tierce dans le kit. Les outils de migration ajoutés vivent hors des chemins projetés.
+
+La [table Git](history.json) décrit les 620 commits accessibles depuis cette base. Avant la réorganisation `3294ebf4`, le projecteur normalise les anciens chemins. Il conserve les parents utiles, les auteurs, les commiteurs, les deux dates avec fuseau et les messages. 77 révisions donnent un commit, 535 renvoient à un état inchangé et 8 précèdent le périmètre. La projection aboutit à `dc2ca03b52bbeecee491ffa21120b813ab8876e9`. Une seconde extraction depuis une restauration indépendante donne la même table et les mêmes objets de commit. La réécriture invalide les signatures d’origine. Pour `ded57a47` projeté en `b5e7c309`, consulter l’objet signé original. Sa signature n’a pas été authentifiée ici.
+
+Le contrôle privé du SSD a restauré la chaîne de sauvegardes et vérifié 118 références à la date du relevé, 1 108 commits dont 86 privés, 27 292 objets et `git fsck --full --strict`. Le complément chiffré apporte 148 objets. Les états de reprise et la correspondance des références hors base restent privés. Sur les chemins actuels, huit autres commits touchent le périmètre hors ascendance, sur 17 références. Leur conservation ne vaut pas intégration. Le contrôle porte sur les états recensés, sans copie globale des caches ignorés. Une seule branche durable, main.
+
+## Propriété et dépendances
+
+| Frontière | Décision |
+|---|---|
+| NovaSDK | Fournit le registre, les définitions de trames, la porte utilisateur, le crate Rust sans dépendance Cargo externe, les en-têtes C et C++ existants, les scripts clients et témoins. Le kit génère son espace Cargo minimal hors dépôt. |
+| NovaKernel | Consomme les contrats. Garde dispatch, validation effective des capacités, chargeur, HAL, ordonnanceur et construction système. Le SDK autonome compile sans ces implémentations. |
+| Services, NovaShell et applications | Les modules clients sous `user/storage`, le script de liaison et les contrats de service restent partagés pendant la transition. `services.toml` référence aussi `vi_wire.rs`. Conserver cette définition avec sa provenance. Les gestionnaires, tas avec hooks de profil, pilotes, bibliothèque CLI, terminal et contexte privé du lanceur restent chez leurs consommateurs. |
+| NovaCoreUtils et NovaFS | L’assembleur NovaOS fournit les utilitaires et l’adaptateur de stockage aux services. Les versions exactes, y compris CUT, sont dans le verrou. Les tests de lecture T3 utilisent le protocole expérimental. Le moteur, le format P9 et le code des commandes restent externes. |
+| NovaToolchain | Fournit compilateurs, cibles et éditeur de liens. Les générateurs liés au schéma appartiennent au SDK. L’installation de l’outillage et la fabrication de l’image restent externes. |
+
+Les dépendances de compilation vont des clients vers les contrats puis les outils. À l’exécution, la porte appelle le noyau et les services contrôlent les droits. Les renvois vers le dispatch, les preuves globales et les liens relatifs externes exigent [l’arbre complet](sources.md) pour la vérification d’intégration. Les garder hors de la construction autonome évite un cycle SDK → noyau → SDK. Les en-têtes spécialisés ne couvrent pas toute la bibliothèque Rust.
+
+## Qualification différentielle
+
+- Pour détecter une perte d’historique ou une substitution, contrôle de l’inventaire, des métadonnées et du graphe, refus des entrées absentes, altérées, liées, de mode incorrect et de toute destination occupée. Un fichier étranger est exclu.
+- Pour détecter une dérive ABI, régénération contrôlée, neuf tests du registre dans le contexte complet, 48 sélecteurs distincts, 14 statuts conservés. Appel x86_64 par syscall avec numéro RAX, arguments RDI/RSI/RDX et retour RAX/RDX. AArch64 utilise svc 0x4e, x8, x0–x2 et x0/x1. Sources de porte, trames IPC et contrôles de droits identiques. Trois tests Rust hôte réussissent (erreur inconnue, taille IPC, index TLS). Aucun nouveau droit exercé.
+- Pour vérifier les liaisons, contrôle des constantes C11 et C++11, mesures de taille et alignement de 16 types C11/C++20 sur les deux cibles, dont six aussi vérifiés en Rust. Pas de nouvelle mesure exhaustive de chaque décalage. Le premier lecteur de déclarations omettait les types nommés. Le contrôle exige désormais les 16 types.
+- Pour isoler l’effet de l’extraction, trois constructions froides hors ligne à chemin constant (8,641 / 8,376 / 8,916 s). Les deux séries autonomes reproduisent les 64 produits du témoin octet par octet. Par cible, 12 ELF liés, 10 objets, 9 bibliothèques Rust et une métadonnée. Témoins threads, compatibilité, processus, réseau et T3. Le comparateur a été corrigé pour recevoir le résultat déjà enregistré, puis exécuté avec succès. Sur un autre chemin, 9 empreintes par cible varient. Verrouiller le chemin ou comparer dans la même racine. Aucune reproductibilité universelle annoncée.
+- Pour contrôler les interfaces existantes, substitution des seuls fichiers identiques dans un assemblage jetable à l’emplacement de référence 02C. Les 84 empreintes correspondent, y compris deux catalogues générés, les noyaux et les clients. Aucune dépendance persistante créée. Le cache hors ligne et les révisions verrouillées sont nécessaires à cet essai seulement.
+- Sur Darwin ARM64, la combinaison Homebrew Clang et en-têtes hôte a échoué. Les contrôles réussissent avec Apple Clang 21 et Rust/Cargo 1.99.1, cibles nues préinstallées. Sélectionner le Python récent avant de modifier PATH et les outils Rust du même sysroot. Le Python système essayé ne fournissait pas tomllib.
+- La distribution 0.2.0 se vérifie à `0d5808c8` et dans sa projection `bb286f2d`. Son ancien empaqueteur échoue sur les sources ultérieures, dont les modules imbriqués. Les deux ELF historiques reconstruits diffèrent des empreintes publiées. Un changement de chemin modifie leurs octets et les chemins sont incorporés. Cela ne suffit pas à attribuer tout l’écart. Conserver l’archive datée et utiliser le kit courant. Aucune réédition.
+- Les rapports antérieurs sur les threads, l’ABI et la compatibilité restent des preuves à leurs révisions et profils. La comparaison actuelle porte sur la construction. Aucun invité, essai physique, campagne réseau ou rejeu du stockage, car aucun chemin exécuté n’est modifié dans NovaOS. Aucune extension du statut des prototypes. A8 fermé.
+
+## Raccordement proposé, soumis à décision
+
+1. Après accord, sur une branche distincte de NovaOS, verrouiller le commit de livraison complet de NovaSDK, la projection, son arbre et les empreintes des fichiers. Accepter un dépôt local en paramètre. Vérifier la révision, les chemins, modes et contenus avant tout Cargo parallèle. Refuser les substitutions, les liens et une destination existante. Aucun téléchargement implicite.
+2. Assembler hors ligne sous OS-build à partir des objets, en conservant les chemins relatifs. Limiter le lot de production aux entrées effectivement consommées. Comparer les doublons jusqu’au retrait. Isoler tests, archives et preuves. Garder les références croisées du générateur dans l’assemblage complet. Extraire ultérieurement un lecteur commun de verrous après revue des trois formats. Différer toute modification du constructeur noyau jusqu’à autorisation.
+3. Vérifier le refus des sources absentes ou altérées, les en-têtes, les deux cibles, les produits à chemin égal et les consommateurs encore directs. Réexaminer tout écart avant admission. Soumettre séparément la liste des copies dont la restauration et l’absence de consommateur résiduel sont prouvées. Aucun retrait automatique des contrats partagés ou des preuves.
+4. Retour arrière actuel immédiat en continuant la construction historique inchangée. Après un futur raccordement, rétablir les verrous et les fichiers du parent validé par commits inverses en ordre inverse, puis comparer les témoins. Conserver le dépôt autonome et les correspondances sans réécriture.
