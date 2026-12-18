@@ -14,6 +14,8 @@ La v0.16.2 ajoute le sélecteur de présentation 65 à `CONSOLE`. Il exige les d
 
 La v0.25.1 attribue `0x1007d` à `RANDOM_FILL`. L’appel remplit de 1 à 256 octets d’un tampon inscriptible du processus avec le générateur cryptographique du noyau. Le troisième argument doit être nul. [Contrat, erreurs et usage](alea-v0.25.1.md)
 
+La v0.25.2 attribue `0x1007e` à `SYSCALL_FILTER`. L’appel restreint définitivement les appels permis au processus et à ses futurs enfants ; un appel filtré termine le processus. [Contrat et usage](filtrage-v0.25.2.md)
+
 
 ## Appel et retour
 

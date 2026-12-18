@@ -338,6 +338,18 @@ errors = ["BAD_ARGUMENT","BAD_ADDRESS"]
 handler = "kernel/src/sched/process/syscall.rs#random_fill"
 api = "random::fill"
 
+[call.SYSCALL_FILTER]
+number = 0x1007e
+module = "native"
+group = "filtrage"
+since = "0.25.2"
+arguments = "masque bas, masque haut, 0"
+result = "0"
+rights = "aucun droit additionnel ; restriction seulement"
+errors = ["BAD_ARGUMENT"]
+handler = "kernel/src/sched/process/syscall.rs#syscall_filter"
+api = "filter::restrict"
+
 [call.PROCESS_SAMPLE]
 number = 0x10045
 module = "terminal"

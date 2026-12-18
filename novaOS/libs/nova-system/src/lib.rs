@@ -27,6 +27,7 @@ pub mod files;
 #[cfg(feature = "transactions-t3-ffi")]
 mod transactions_ffi;
 pub mod ipc;
+pub mod filter;
 pub mod process;
 pub mod random;
 pub mod sync;
