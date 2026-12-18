@@ -12,6 +12,8 @@ La v0.13.0 attribue `0x10042` à `SPAWN` et `0x10043` à `CONSOLE`. Ces appels u
 
 La v0.16.2 ajoute le sélecteur de présentation 65 à `CONSOLE`. Il exige les droits conjoints du propriétaire de la session interactive. [Opérations et bornes](vi-v0.16.2.md#contrat-terminal)
 
+La v0.25.1 attribue `0x1007d` à `RANDOM_FILL`. L’appel remplit de 1 à 256 octets d’un tampon inscriptible du processus avec le générateur cryptographique du noyau. Le troisième argument doit être nul. [Contrat, erreurs et usage](alea-v0.25.1.md)
+
 
 ## Appel et retour
 

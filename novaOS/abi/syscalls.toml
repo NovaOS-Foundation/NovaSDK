@@ -326,6 +326,18 @@ errors = ["REFUSED","BAD_ARGUMENT"]
 handler = "kernel/src/sched/process/syscall.rs#call"
 api = "clock::utc_seconds"
 
+[call.RANDOM_FILL]
+number = 0x1007d
+module = "native"
+group = "aléa"
+since = "0.25.1"
+arguments = "*mut tampon, longueur 1…256, 0"
+result = "longueur remplie"
+rights = "aucun droit additionnel"
+errors = ["BAD_ARGUMENT","BAD_ADDRESS"]
+handler = "kernel/src/sched/process/syscall.rs#random_fill"
+api = "random::fill"
+
 [call.PROCESS_SAMPLE]
 number = 0x10045
 module = "terminal"

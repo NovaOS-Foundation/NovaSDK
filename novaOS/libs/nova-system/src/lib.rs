@@ -28,6 +28,7 @@ pub mod files;
 mod transactions_ffi;
 pub mod ipc;
 pub mod process;
+pub mod random;
 pub mod sync;
 pub mod thread;
 pub mod udp;

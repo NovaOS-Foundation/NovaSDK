@@ -4,6 +4,10 @@ pub const VERSION: u32 = 1;
 pub const HEAP_RESIZE: u64 = @HEAP_RESIZE:grouped@;
 /// Heure civile UTC de la RTC, secondes entières depuis 1970, arguments à zéro.
 pub const CLOCK_UTC: u64 = @CLOCK_UTC@;
+/// Octets du générateur cryptographique du noyau (ChaCha20, graine matérielle).
+/// Arguments : adresse inscriptible, longueur de 1 à RANDOM_MAX, zéro.
+pub const RANDOM_FILL: u64 = @RANDOM_FILL@;
+pub const RANDOM_MAX: usize = 256;
 pub const PROCESS_ID: u64 = @PROCESS_ID:grouped@;
 pub const THREAD_ID: u64 = @THREAD_ID:grouped@;
 pub const THREAD_YIELD: u64 = @THREAD_YIELD:grouped@;
