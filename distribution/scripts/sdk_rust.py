@@ -3,7 +3,9 @@ import argparse
 import gzip
 import hashlib
 import io
+import os
 from pathlib import Path
+import re
 import tarfile
 import tomllib
 
@@ -14,6 +16,42 @@ LIB = OS / "libs/nova-system"
 EXAMPLE = OS / "tests/external-threads"
 
 
+def script_fixe():
+    """Script de liens des applications : adresse fixe, sans segment DYNAMIC.
+
+    Le noyau refuse tout DYNAMIC hors d'un exécutable relogeable, même vide.
+    """
+    texte = (OS / "user/novafs/service.ld").read_text()
+    for avant, apres in ((". = DEFINED(NOVA_BASE_FIXE) ? NOVA_BASE_FIXE : 0x10000;", ". = 0x1000000;"),
+                         ("  dynamic PT_DYNAMIC FLAGS(6);\n", ""),
+                         (" :rw :dynamic", " :rw")):
+        if texte.count(avant) != 1:
+            raise ValueError(f"service.ld a changé, à relire : {avant.strip()}")
+        texte = texte.replace(avant, apres)
+    return texte.encode()
+
+
+def sources():
+    """Toutes les sources atteintes depuis la bibliothèque, par `mod` et `#[path]`."""
+    vus, suite = set(), [LIB / "src/lib.rs"]
+    while suite:
+        fichier = suite.pop()
+        if fichier in vus:
+            continue
+        vus.add(fichier)
+        # Un module en ligne n'a pas de fichier : seules les déclarations finissant par « ; ».
+        for attributs, nom in re.findall(r'^((?:[ \t]*#\[[^\n]*\]\n)*)[ \t]*(?:pub(?:\([^)]*\))? )?mod (\w+);',
+                                         fichier.read_text(), re.M):
+            chemin = re.search(r'#\[path = "([^"]+)"\]', attributs)
+            dossier = fichier.parent if chemin or fichier.name in ("lib.rs", "mod.rs") else fichier.with_suffix("")
+            choix = [dossier / chemin[1]] if chemin else [dossier / f"{nom}.rs", dossier / nom / "mod.rs"]
+            cible = next((Path(os.path.normpath(c)) for c in choix if c.is_file()), None)
+            if cible is None:
+                raise ValueError(f"module introuvable : {nom}, demandé par {fichier}")
+            suite.append(cible)
+    return vus
+
+
 def assemble():
     version = tomllib.loads((LIB / "Cargo.toml").read_text())["package"]["version"]
     name = f"nova-system-{version}"
@@ -22,20 +60,17 @@ def assemble():
         "README.md": OS / "docs/sdk-rust-v0.20.0.md",
         "build.py": LIB / "build.py",
         "libs/nova-system/Cargo.toml": LIB / "Cargo.toml",
-        "link/novaos.ld": OS / "user/novafs/service.ld",
     }
-    for path in sorted((LIB / "src").glob("*.rs")):
+    for path in sources():
         files[str(path.relative_to(OS))] = path
-    for shared in ("abi/native.rs", "abi/files.rs", "abi/bulk_call.rs",
-                   "user/gate.rs", "user/storage/fileapi.rs", "user/storage/client_io.rs"):
-        files[shared] = OS / shared
     for part in ("Cargo.toml", "Cargo.lock", "main.rs", "checks.rs", "fp_aarch64.S", "fp_x86_64.S"):
         files[f"examples/threads/{part}"] = EXAMPLE / part
 
+    contents = {member: path.read_bytes() for member, path in files.items()}
+    contents["link/novaos.ld"] = script_fixe()
     raw = io.BytesIO()
     with tarfile.open(fileobj=raw, mode="w", format=tarfile.USTAR_FORMAT) as archive:
-        for member, path in sorted(files.items()):
-            content = path.read_bytes()
+        for member, content in sorted(contents.items()):
             info = tarfile.TarInfo(f"{name}/{member}")
             info.size = len(content)
             info.mode = 0o644
