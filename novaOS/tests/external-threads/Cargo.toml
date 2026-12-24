@@ -15,7 +15,7 @@ path = "main.rs"
 qualification = []
 
 [dependencies]
-nova-system = { version = "=0.2.0", path = "../../libs/nova-system" }
+nova-system = { version = "=0.2.1", path = "../../libs/nova-system" }
 
 [profile.release]
 panic = "abort"

@@ -2,7 +2,7 @@
 
 [English](README.en.md) · [Dossier MOE](migration/README.md) · [Commandes](migration/replay.md) · [Documents dans leur contexte](migration/sources.md)
 
-Le SDK fournit la bibliothèque Rust `nova-system` 0.2.0, les interfaces C et C++ existantes et les contrats clients NovaOS v1. Le SHA du dépôt identifie cette extraction MIT. Aucune nouvelle version fonctionnelle. Le raccordement au monorepo attend la décision MOE.
+Le SDK fournit la bibliothèque Rust `nova-system` 0.2.1, les interfaces C et C++ existantes et les contrats clients NovaOS v1. Le SHA du dépôt identifie cette extraction MIT. La 0.2.1 corrige l’archive et ajoute les modules `random` et `filter` ([guide](novaOS/docs/sdk-rust-v0.25.3.md)). Le raccordement au monorepo attend la décision MOE.
 
 | Chemin | Contenu |
 |---|---|

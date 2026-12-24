@@ -57,7 +57,8 @@ def assemble():
     name = f"nova-system-{version}"
     files = {
         "LICENSE": OS / "LICENSE",
-        "README.md": OS / "docs/sdk-rust-v0.20.0.md",
+        "README.md": OS / "docs/sdk-rust-v0.25.3.md",
+        "sdk-rust-v0.25.3.en.md": OS / "docs/sdk-rust-v0.25.3.en.md",
         "build.py": LIB / "build.py",
         "libs/nova-system/Cargo.toml": LIB / "Cargo.toml",
     }
@@ -68,6 +69,9 @@ def assemble():
 
     contents = {member: path.read_bytes() for member, path in files.items()}
     contents["link/novaos.ld"] = script_fixe()
+    # Dans l'archive, le guide français s'appelle README.md.
+    guide = "sdk-rust-v0.25.3.en.md"
+    contents[guide] = contents[guide].replace(b"(sdk-rust-v0.25.3.md)", b"(README.md)")
     raw = io.BytesIO()
     with tarfile.open(fileobj=raw, mode="w", format=tarfile.USTAR_FORMAT) as archive:
         for member, content in sorted(contents.items()):

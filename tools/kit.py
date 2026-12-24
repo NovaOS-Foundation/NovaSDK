@@ -63,7 +63,7 @@ def kit(root, out):
     content["sdk.py"] = content["tests/ethernet_v1/sdk_udp.py"]
     content["Cargo.toml"] = (b'[workspace]\nmembers = ["libs/nova-system"]\nresolver = "3"\n'
                              b'[profile.dev]\npanic = "abort"\n[profile.release]\npanic = "abort"\n')
-    content["Cargo.lock"] = (b'version = 4\n\n[[package]]\nname = "nova-system"\nversion = "0.2.0"\n')
+    content["Cargo.lock"] = (b'version = 4\n\n[[package]]\nname = "nova-system"\nversion = "0.2.1"\n')
     out.mkdir(mode=0o700)
     for name, value in sorted(content.items()):
         path = out / name
