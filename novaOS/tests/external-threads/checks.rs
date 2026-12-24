@@ -1,6 +1,6 @@
 //! Contrôles complémentaires du même ELF, dans son propre espace utilisateur.
 use super::*;
-use nova_system::{Error, ipc};
+use nova_system::{Error, filter::Calls, ipc};
 
 /// Page de paramètres NovaOS. Chaque mot du protocole est aligné et partagé
 /// uniquement avec le contrôleur de ce processus de qualification.
@@ -37,6 +37,16 @@ impl thread::Task for Waiting {
         assert_eq!(err, Error(raw::CANCELLED));
         assert!(thread::cancelled().unwrap());
         63
+    }
+}
+
+struct Yielding;
+impl thread::Task for Yielding {
+    fn run(_: usize) -> usize {
+        ARRIVED.fetch_add(1, Ordering::Release);
+        loop {
+            thread::yield_now();
+        }
     }
 }
 
@@ -374,6 +384,17 @@ pub(super) fn scenario(mode: u64) {
             thread::tls_set(1, 17).unwrap();
             let _last = thread::spawn::<LastWorker>(19, 4).unwrap();
             thread::exit(17);
+        }
+        20 => {
+            // La restriction posée par le fil principal vaut pour l'autre fil,
+            // dont le prochain yield termine tout le processus.
+            let _other = thread::spawn::<Yielding>(0, 4).unwrap();
+            wait_arrivals(1);
+            let allowed = Calls::none().with(raw::PROCESS_ID);
+            nova_system::filter::restrict(allowed).unwrap();
+            loop {
+                core::hint::spin_loop();
+            }
         }
         7 => {
             // La sonde superviseur retire cette page privée lorsque l'unique

@@ -1,6 +1,7 @@
 //! Filtrage des appels système (v0.25.2). Une restriction est définitive,
 //! cumulative et héritée par les processus lancés ensuite. Un appel retiré
-//! termine le processus appelant au lieu de renvoyer une erreur.
+//! termine le processus appelant au lieu de renvoyer une erreur, comme tout
+//! numéro hors de cette table (depuis la v0.25.3).
 use crate::{Result, abi, call};
 
 /// Ensemble d'appels de l'ABI v1, indexé par le mot bas du sélecteur.

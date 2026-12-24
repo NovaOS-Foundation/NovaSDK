@@ -3,7 +3,8 @@
 use crate::{Result, abi, call};
 
 /// Remplit `out` avec des octets du générateur du noyau.
-/// Les tampons plus longs que `RANDOM_MAX` sont servis par morceaux.
+/// Échoue avec `REFUSED` si la machine n'a aucune source fiable : ne créer
+/// alors ni clé ni nonce. Les tampons plus longs que `RANDOM_MAX` sont servis par morceaux.
 pub fn fill(out: &mut [u8]) -> Result<()> {
     for part in out.chunks_mut(abi::RANDOM_MAX) {
         call(abi::RANDOM_FILL, part.as_mut_ptr() as u64, part.len() as u64, 0)?;

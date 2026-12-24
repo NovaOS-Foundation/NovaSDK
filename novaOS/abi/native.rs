@@ -6,12 +6,13 @@ pub const HEAP_RESIZE: u64 = 0x0001_0041;
 pub const CLOCK_UTC: u64 = 0x10044;
 /// Octets du générateur cryptographique du noyau (ChaCha20, graine matérielle).
 /// Arguments : adresse inscriptible, longueur de 1 à RANDOM_MAX, zéro.
+/// REFUSED sans générateur matériel en état : aucun octet n'est écrit.
 pub const RANDOM_FILL: u64 = 0x1007d;
 pub const RANDOM_MAX: usize = 256;
 /// Restreint définitivement les appels permis au processus et à ses futurs
 /// enfants. Bit n des deux mots (bas puis haut) = sélecteur 0x1_0000 + n.
 /// PROCESS_EXIT et SYSCALL_FILTER restent toujours permis. Un appel filtré
-/// termine le processus (faute ABI « filtre »).
+/// termine le processus (faute ABI « filtre »), comme tout numéro hors de la table.
 pub const SYSCALL_FILTER: u64 = 0x1007e;
 pub const PROCESS_ID: u64 = 0x0001_0001;
 pub const THREAD_ID: u64 = 0x0001_0002;
