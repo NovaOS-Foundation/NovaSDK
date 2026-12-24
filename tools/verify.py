@@ -5,10 +5,12 @@ import argparse
 import json
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 import tempfile
 
-from kit import ROOT, META, digest, inventory, kit, read_source, require
+from kit import ROOT, META, current, digest, inventory, kit, read_source, require
+from manifest import listing as tracked
 sys.path.insert(0, str(META))
 sys.path.insert(0, str(ROOT / "novaOS/scripts"))
 import project
@@ -16,7 +18,7 @@ import generate_abi as abi
 
 
 def verify(scratch, source):
-    files, lock = inventory()
+    history_files, lock = inventory()
     require(digest((META / "history.json").read_bytes()) == lock["mapping_sha256"], "history digest")
     history = json.loads((META / "history.json").read_text())
     rev = lock["projection"]
@@ -28,12 +30,17 @@ def verify(scratch, source):
         if not entry:
             continue
         spec, name = entry.decode().split("\t", 1)
-        row = files[name]
-        data = read_source(ROOT, name, row)
-        require(spec == row["mode"] + " blob " + row["blob"] and len(data) == row["bytes"], name)
-        require(project.git(ROOT, "cat-file", "blob", row["blob"]) == data, name)
+        row = history_files[name]
+        data = project.git(ROOT, "cat-file", "blob", row["blob"])
+        require(spec == row["mode"] + " blob " + row["blob"] and len(data) == row["bytes"]
+                and digest(data) == row["sha256"], name)
         seen.add(name)
-    require(seen == set(files), "projection manifest")
+    require(seen == set(history_files), "projection manifest")
+    # The present sources: working files, Git index and manifest must agree.
+    files = current()
+    require(files == tracked(ROOT), "stale current.json, see tools/manifest.py")
+    for name, row in files.items():
+        read_source(ROOT, name, row)
     projected = {h:r["target"] for h,r in history["revisions"].items() if r["action"] == "projected"}
     require(set(projected.values()) == set(project.git(ROOT, "rev-list", rev).decode().split()), "DAG")
     if source:
@@ -46,7 +53,7 @@ def verify(scratch, source):
     reg = abi.read_toml(abi.ABI / "syscalls.toml")
     template = (abi.ROOT / reg["layout_source"]).read_text()
     calls = abi.validate(reg, template)
-    require(len(calls) == 48, "selectors")
+    require(len(calls) == 50, "selectors")
     require(abi.native_source(template, calls) == (abi.ABI / "native.rs").read_text(), "Rust gate")
     require(abi.header(calls, template, reg["layout"]) ==
             (abi.ABI / "generated/nova_abi.h").read_text(), "C gate")
@@ -58,6 +65,8 @@ def verify(scratch, source):
         require((abi.ABI / "generated" / (module + ".rs")).read_text() == "\n".join(lines)+"\n", module)
     manifest = json.loads((ROOT / "distribution/manifests/novaos-0.20.0-sdk.json").read_text())["sdk"]
     require(digest((ROOT / manifest["archive"]).read_bytes()) == manifest["sha256"], "released kit")
+    require(subprocess.run([sys.executable, "-B", ROOT / "distribution/scripts/sdk_rust.py", "--check"],
+                           stdout=subprocess.DEVNULL).returncode == 0, "current archive")
     with tempfile.TemporaryDirectory(dir=scratch) as tmp:
         tmp = Path(tmp)
         stage = tmp / "input"
@@ -94,7 +103,7 @@ def verify(scratch, source):
         (stage / "untracked").write_text("absent from kit")
         kit(stage, tmp / "valid")
         require(not (tmp / "valid/untracked").exists(), "unexpected export")
-    print(len(files), "files,", len(projected), "projected commits, 48 selectors, release and guards OK")
+    print(len(files), "files,", len(projected), "projected commits, 50 selectors, release and guards OK")
 
 
 if __name__ == "__main__":

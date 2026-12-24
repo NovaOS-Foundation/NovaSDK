@@ -22,11 +22,17 @@ cmp migration/layouts.json "$work/layouts.json"
 "$py" -B tools/qualify.py "$work/run"
 ```
 
-Le kit neuf contient 101 fichiers et un reçu `kit.json`. Le crate est dans `libs/nova-system`, les en-têtes dans `include/nova`, le script de liaison dans `link`. Dans le kit, `"$py" -B sdk.py --arch x86_64 --protocol tcp --out "$work/tcp"` construit les témoins réseau. Les fonctionnalités Cargo restent explicites. Le dépôt garde les chemins historiques pour la traçabilité.
+Après une modification des sources : `git add`, puis `python3 -B tools/manifest.py --write`. `migration/current.json` décrit la révision présente, `inventory.json` l’extraction d’origine, jamais modifiée.
 
-The fresh kit contains 101 files plus a receipt. Use the crate, headers, linker script and optional network witness command above. Cargo features remain explicit. Repository paths retain their original layout.
+After changing sources: `git add`, then `python3 -B tools/manifest.py --write`. `migration/current.json` describes the present revision; `inventory.json` keeps the original extraction and never changes.
+
+Le kit neuf contient 103 fichiers et un reçu `kit.json`. Le crate est dans `libs/nova-system`, les en-têtes dans `include/nova`, le script de liaison dans `link`. Dans le kit, `"$py" -B sdk.py --arch x86_64 --protocol tcp --out "$work/tcp"` construit les témoins réseau. Les fonctionnalités Cargo restent explicites. Le dépôt garde les chemins historiques pour la traçabilité.
+
+The fresh kit contains 103 files plus a receipt. Use the crate, headers, linker script and optional network witness command above. Cargo features remain explicit. Repository paths retain their original layout.
 
 ## Comparaison facultative · Optional differential check
+
+Valable seulement à la livraison `df8e59a`, où les deux côtés ont les mêmes sources. · Only valid at delivery `df8e59a`, where both sides hold the same sources.
 
 OS désigne le dépôt Git complet d'origine avec les fichiers projetés à la révision verrouillée. La projection lit les objets Git. Le comparateur lit les fichiers du témoin et vérifie leur identité. Les trois constructions utilisent successivement le même chemin neuf. Conserver les résultats utiles puis retirer uniquement ses propres temporaires.
 

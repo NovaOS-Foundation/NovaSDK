@@ -48,7 +48,7 @@ def qualify(source, work):
                   cargo=run("cargo", "-V").decode().strip(), targets={})
     registry = tomllib.loads((root / "abi/syscalls.toml").read_text())
     calls = registry["call"]
-    require(len(calls) == len({v["number"] for v in calls.values()}) == 48, "selector count")
+    require(len(calls) == len({v["number"] for v in calls.values()}) == 50, "selector count")
     report.update(calling=registry["calling"], layout=registry["layout"], statuses=registry["statuses"])
     host = run("rustc", "-vV").decode().split("host: ")[1].splitlines()[0]
     unit = run("cargo", "test", "--offline", "--locked", "--lib", "--target", host).decode()

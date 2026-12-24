@@ -37,8 +37,15 @@ def inventory():
     return json.loads(raw), lock
 
 
+def current():
+    """Sources of this revision. The historical inventory only grows into it."""
+    files = json.loads((META / "current.json").read_text())
+    require(set(inventory()[0]) <= set(files), "historical input missing")
+    return files
+
+
 def kit(root, out):
-    files, lock = inventory()
+    files, lock = current(), inventory()[1]
     require(not out.exists() and not out.is_symlink(), "destination occupied")
     require(not out.resolve().is_relative_to(root) and not out.resolve().is_relative_to(ROOT),
             "build outside source repositories")
