@@ -6,7 +6,7 @@ pub const HEAP_RESIZE: u64 = 0x0001_0041;
 pub const CLOCK_UTC: u64 = 0x10044;
 /// Octets du générateur cryptographique du noyau (ChaCha20, graine matérielle).
 /// Arguments : adresse inscriptible, longueur de 1 à RANDOM_MAX, zéro.
-/// REFUSED sans générateur matériel en état : aucun octet n'est écrit.
+/// REFUSED sans générateur matériel en état, dès le noyau v0.25.3.
 pub const RANDOM_FILL: u64 = 0x1007d;
 pub const RANDOM_MAX: usize = 256;
 /// Restreint définitivement les appels permis au processus et à ses futurs

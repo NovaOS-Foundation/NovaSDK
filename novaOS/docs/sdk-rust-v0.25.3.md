@@ -6,7 +6,7 @@ Cette archive source permet de construire sur l’hôte des applications Rust na
 
 ## Changements depuis 0.2.0
 
-- `nova_system::random` donne des octets aléatoires du noyau. `nova_system::filter` réduit pour toujours les appels permis au processus. Ces modules demandent un noyau NovaOS v0.25.1 pour `random`, v0.25.2 pour `filter`.
+- `nova_system::random` donne des octets aléatoires du noyau. `nova_system::filter` réduit pour toujours les appels permis au processus. Ces modules demandent un noyau NovaOS v0.25.1 pour `random`, v0.25.2 pour `filter`. Pour créer des clés, exiger la v0.25.3 : les noyaux précédents ne signalent pas l’absence de générateur matériel.
 - Le script de liaison place l’application à une adresse fixe et ne produit plus de segment `DYNAMIC`, que le noyau refuse.
 - L’archive contient tous les fichiers sources nécessaires à la construction.
 

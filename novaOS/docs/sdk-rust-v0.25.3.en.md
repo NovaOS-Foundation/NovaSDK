@@ -6,7 +6,7 @@ This source archive builds native Rust applications for NovaOS v0.25.3 on the ho
 
 ## Changes since 0.2.0
 
-- `nova_system::random` returns random bytes from the kernel. `nova_system::filter` permanently reduces the calls a process may make. `random` needs a NovaOS v0.25.1 kernel, `filter` needs v0.25.2.
+- `nova_system::random` returns random bytes from the kernel. `nova_system::filter` permanently reduces the calls a process may make. `random` needs a NovaOS v0.25.1 kernel, `filter` needs v0.25.2. To create keys, require v0.25.3: earlier kernels do not report a missing hardware generator.
 - The linker script places the application at a fixed address and no longer emits a `DYNAMIC` segment, which the kernel refuses.
 - The archive contains every source file the build needs.
 
