@@ -92,7 +92,8 @@ class Registre(unittest.TestCase):
             "bcdfe4ccfd98c9e4a58f5cead3ce666e917ce33c", "abi/syscalls.toml").decode())
         self.assertEqual(len(previous["call"]), 46)
         self.assertEqual({k: self.calls[k] for k in previous["call"]}, previous["call"])
-        self.assertEqual(set(self.calls)-set(previous["call"]), {"SERVICE_PROCESS", "CACHE_CONTROL"})
+        self.assertEqual(set(self.calls)-set(previous["call"]),
+                         {"SERVICE_PROCESS", "CACHE_CONTROL", "RANDOM_FILL", "SYSCALL_FILTER"})
         phase3 = tomllib.loads(historical(
             "aa2c44a81e3ce444a75db40efa91f91f68b093a4", "abi/syscalls.toml").decode())["call"]
         self.assertEqual(len(phase3), 47)

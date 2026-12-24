@@ -624,10 +624,10 @@
     "sha256": "41c43dd86fff6cd2f205c10da460ed80cb94bec010077bef8dd21e4b7518adf5"
   },
   "novaOS/tests/abi_registre.py": {
-    "blob": "7051cf6567154fbb000e56b4c287aff841ec30e8",
-    "bytes": 12835,
+    "blob": "5daee55577c6fff0a264eed86c94dc7a6ea7d299",
+    "bytes": 12893,
     "mode": "100644",
-    "sha256": "9053b66240e21b71bbe98c342678391ad7f430c1fca9217bb9bf8325340104b0"
+    "sha256": "1f9a92b6a1c95d78ca18b5e5906338078c912b245d81d0fef02a761da18731ac"
   },
   "novaOS/tests/compat-rust-0200/client.rs": {
     "blob": "bd7dc2b069b390bfb7ddc65eb31e14301c01e721",
