@@ -5,7 +5,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-def build(target, out):
+def build(target, out, options=()):
+    """`options` : options rustc communes à tout le programme, fournies par kernel/build.rs."""
     here = Path(__file__).resolve().parent
     osdir = here.parents[1]
     sdk = osdir / "libs/nova-system"
@@ -13,7 +14,7 @@ def build(target, out):
     if not arm and target != "x86_64-unknown-none":
         raise ValueError("unsupported target")
     triple = "aarch64-none-elf" if arm else "x86_64-none-elf"
-    cpu = ["-mgeneral-regs-only"] if arm else ["-mno-red-zone", "-mno-sse", "-mno-mmx"]
+    cpu = ["-mgeneral-regs-only", "-mbranch-protection=bti+pac-ret"] if arm else ["-mno-red-zone", "-mno-sse", "-mno-mmx"]
     flags = ["--target="+triple, "-ffreestanding", "-fno-stack-protector", "-fno-builtin",
              "-Wall", "-Wextra", "-Werror", "-Os", "-I", sdk/"include", *cpu]
     if "CARGO_FEATURE_NOVAFS_TRANSACTIONS_T3_DEATH" in os.environ:
@@ -26,7 +27,7 @@ def build(target, out):
     run("clang++", "-std=c++20", "-fno-exceptions", "-fno-rtti", *flags,
         "-c", here/"reader.cpp", "-o", out/"reader-cpp.o")
     rust = [os.environ.get("RUSTC","rustc"), "--edition=2024", "--target", target,
-            "-Cpanic=abort", "-Copt-level=s", "-Cno-redzone=yes", "-Crelocation-model=static"]
+            "-Cpanic=abort", "-Copt-level=s", "-Cno-redzone=yes", "-Crelocation-model=static", *options]
     lib = out/"libnova_system_t3.rlib"
     run(*rust, "--crate-name", "nova_system", "--crate-type=rlib", "--cfg",
         'feature="transactions-t3-ffi"', sdk/"src/lib.rs", "-o", lib)
@@ -39,4 +40,4 @@ def build(target, out):
         "-o", out/"t3-reader.elf")
 
 if __name__=="__main__":
-    build(sys.argv[1],Path(sys.argv[2]).resolve(strict=True))
+    build(sys.argv[1],Path(sys.argv[2]).resolve(strict=True),sys.argv[3:])

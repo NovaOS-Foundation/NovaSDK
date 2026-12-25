@@ -6,7 +6,7 @@ use nova_system::{ipc::Endpoint, raw};
 core::arch::global_asm!(
     ".section .text.demo,\"ax\"",
     ".global _start",
-    "_start:",
+    "_start: bti c",
     "bl run",
     "brk #0"
 );
