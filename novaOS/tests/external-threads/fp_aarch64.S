@@ -2,6 +2,7 @@
 .arch_extension simd
 .globl fp_context
 fp_context:
+    bti c
     mrs x6, fpcr
     bic x7, x6, #0xc00000
     and x8, x0, #3

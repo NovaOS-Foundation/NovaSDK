@@ -60,7 +60,7 @@ fn example() {
 #[cfg(target_arch = "x86_64")]
 core::arch::global_asm!(".globl _start", "_start:", "call witness_main", "ud2");
 #[cfg(target_arch = "aarch64")]
-core::arch::global_asm!(".globl _start", "_start:", "bl witness_main", "brk #0");
+core::arch::global_asm!(".globl _start", "_start:", "bti c", "bl witness_main", "brk #0");
 
 #[unsafe(no_mangle)]
 extern "C" fn witness_main() -> ! {

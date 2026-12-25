@@ -1,38 +1,43 @@
-# SDK Rust nova-system 0.2.1 pour NovaOS
+# SDK Rust nova-system 0.2.2 pour NovaOS
 
-Cette archive source permet de construire sur l’hôte des applications Rust natives pour NovaOS v0.25.3. Elle regroupe la crate `no_std`, ses définitions ABI, les sources du transport fichier, le script de liaison, le lanceur de compilation et un projet exemple doté de son verrou Cargo. La licence MIT figure dans `LICENSE`. Les versions de l’ABI native (1), du protocole fichier (2) et de la crate (0.2.1) sont indépendantes.
+Cette archive source permet de construire sur l’hôte des applications Rust natives pour NovaOS v0.25.3. Elle regroupe la crate `no_std`, ses définitions ABI, les sources du transport fichier, le script de liaison, le lanceur de compilation et un projet exemple doté de son verrou Cargo. La licence MIT figure dans `LICENSE`. Les versions de l’ABI native (1), du protocole fichier (2) et de la crate (0.2.2) sont indépendantes.
 
 [English](sdk-rust-v0.25.3.en.md)
 
-## Changements depuis 0.2.0
+## Changements depuis 0.2.1
+
+Sur un processeur ARM doté de BTI, NovaOS arrête tout programme dont un saut indirect mène à une instruction sans marqueur. Les applications construites avec 0.2.1 n’ont aucun marqueur : les reconstruire avec 0.2.2. Le lanceur emploie pour ARM la chaîne `nightly-2026-12-18`, car Rust stable ne produit pas ces marqueurs, et recompile `core`. L’éditeur de liens refuse tout objet non marqué. Une application qui contient de l’assembleur doit placer `bti c` au début de chaque fonction appelée par adresse, et au point d’entrée. Les applications x86_64 restent construites avec Rust stable.
+
+## Changements de 0.2.0 à 0.2.1
 
 - `nova_system::random` donne des octets aléatoires du noyau. `nova_system::filter` réduit pour toujours les appels permis au processus. Ces modules demandent un noyau NovaOS v0.25.1 pour `random`, v0.25.2 pour `filter`. Pour créer des clés, exiger la v0.25.3 : les noyaux précédents ne signalent pas l’absence de générateur matériel.
 - Le script de liaison place l’application à une adresse fixe et ne produit plus de segment `DYNAMIC`, que le noyau refuse.
 - L’archive contient tous les fichiers sources nécessaires à la construction.
 
-Le code écrit pour 0.2.0 se recompile sans changement. L’archive 0.2.0 reste distribuée comme référence historique.
+Le code écrit pour 0.2.0 se recompile sans changement. Les archives 0.2.0 et 0.2.1 restent distribuées comme références historiques.
 
 ## Construire l’exemple extrait
 
-Prérequis sur l’hôte : Python 3, Rust stable avec Cargo, rust-lld et les deux cibles nues installées. La qualification emploie rustc 1.99.1. Vérifier la chaîne locale et, si les cibles manquent, les installer une fois avant la construction hors ligne.
+Prérequis sur l’hôte : Python 3 et rustup. Pour x86_64, Rust stable avec Cargo, rust-lld et la cible nue. Pour ARM, la chaîne `nightly-2026-12-18` avec le composant `rust-src`. Vérifier les chaînes locales et installer une fois ce qui manque, avant la construction hors ligne.
 
 ```sh
 rustup run stable rustc -Vv
 rustup target list --installed --toolchain stable
-rustup target add --toolchain stable aarch64-unknown-none-softfloat x86_64-unknown-none
+rustup target add --toolchain stable x86_64-unknown-none
+rustup toolchain install nightly-2026-12-18 --profile minimal --component rust-src
 ```
 
 Placer l’archive et son fichier `.sha256` dans le même répertoire. Sous macOS, les commandes suivantes vérifient le fichier puis compilent le programme pour les deux architectures. La construction lit uniquement l’extraction et la chaîne Rust installée.
 
 ```sh
-shasum -a 256 -c nova-system-0.2.1.tar.gz.sha256
-tar -xzf nova-system-0.2.1.tar.gz
-cd nova-system-0.2.1
+shasum -a 256 -c nova-system-0.2.2.tar.gz.sha256
+tar -xzf nova-system-0.2.2.tar.gz
+cd nova-system-0.2.2
 python3 build.py aarch64
 python3 build.py x86_64
 ```
 
-Cargo écrit les exécutables dans `examples/threads/target/aarch64-unknown-none-softfloat/release/temoin` et `examples/threads/target/x86_64-unknown-none/release/temoin`. `CARGO_TARGET_DIR` permet de choisir un autre répertoire de sortie. Le lanceur accepte le nom d’une chaîne déjà installée par `NOVA_RUST_TOOLCHAIN`. Le profil est `release`, la panique termine le processus, la liaison est statique, la red zone est désactivée et les segments sont alignés sur 4 Kio.
+Cargo écrit les exécutables dans `examples/threads/target/aarch64-unknown-none-softfloat/release/temoin` et `examples/threads/target/x86_64-unknown-none/release/temoin`. `CARGO_TARGET_DIR` permet de choisir un autre répertoire de sortie. Le lanceur accepte le nom d’une chaîne déjà installée par `NOVA_RUST_TOOLCHAIN`. Pour ARM, ce doit être une nightly avec `rust-src`. Le profil est `release`, la panique termine le processus, la liaison est statique, la red zone est désactivée et les segments sont alignés sur 4 Kio.
 
 ## Écrire une application
 
@@ -63,7 +68,7 @@ Les signatures et les types publics sont dans les sources de la crate. Pour prod
 ```sh
 RUSTC="$(rustup which --toolchain stable rustc)" \
 RUSTDOC="$(rustup which --toolchain stable rustdoc)" \
-rustup run stable cargo doc --offline --no-deps --target aarch64-unknown-none-softfloat \
+rustup run stable cargo doc --offline --no-deps --target x86_64-unknown-none \
   --manifest-path libs/nova-system/Cargo.toml
 ```
 

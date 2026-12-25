@@ -25,9 +25,9 @@ def qualify(source, work):
     root = work / "kit"
     receipt = kit(source, root)
     env = dict(os.environ, TMPDIR=str(work), CARGO_NET_OFFLINE="true", CARGO_INCREMENTAL="0",
-               PYTHONDONTWRITEBYTECODE="1", NOVA_RUST_TOOLCHAIN="stable", RUSTUP_TOOLCHAIN="stable")
+               PYTHONDONTWRITEBYTECODE="1", RUSTUP_TOOLCHAIN="stable")
     for k in ("CARGO_TARGET_DIR", "RUSTFLAGS", "CARGO_ENCODED_RUSTFLAGS", "RUSTC_WRAPPER",
-              "RUSTC_WORKSPACE_WRAPPER", "RUSTC", "CC", "CXX"):
+              "RUSTC_WORKSPACE_WRAPPER", "RUSTC", "CC", "CXX", "NOVA_RUST_TOOLCHAIN"):
         env.pop(k, None)
     compiler = Path(sp.check_output(["rustup", "which", "--toolchain", "stable", "rustc"], text=True).strip())
     if sys.platform == "darwin":

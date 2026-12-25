@@ -1,6 +1,6 @@
 ## Reproduction hors ligne · Offline reproduction
 
-Python 3.12+, Git, Rust stable 1.99.1 (rustup), Apple Clang 21, `x86_64-unknown-none` et `aarch64-unknown-none-softfloat` préinstallés. Définir BUILD sur un répertoire privé existant de OS-build. Conserver 30 Gio libres. Utiliser un clone Git complet à la révision approuvée. Le registre local ne peut pas authentifier seul sa propre révision.
+Python 3.12+, Git, Rust stable 1.99.1 (rustup), `nightly-2026-12-18` + `rust-src` (build.py aarch64), Apple Clang 21, `x86_64-unknown-none` et `aarch64-unknown-none-softfloat` préinstallés. Définir BUILD sur un répertoire privé existant de OS-build. Conserver 30 Gio libres. Utiliser un clone Git complet à la révision approuvée. Le registre local ne peut pas authentifier seul sa propre révision.
 
 Preinstall the tools and targets above. Use a full checkout at a trusted commit and an existing private BUILD directory under OS-build with 30 GiB left free throughout. The local manifest cannot authenticate its own revision.
 
@@ -9,11 +9,11 @@ set -eu
 : "${BUILD:?}"
 work=$(mktemp -d "$BUILD/sdk03.XXXXXXXX")
 export TMPDIR="$work/" PYTHONDONTWRITEBYTECODE=1 CARGO_NET_OFFLINE=true CARGO_INCREMENTAL=0
-export RUSTUP_TOOLCHAIN=stable NOVA_RUST_TOOLCHAIN=stable
+export RUSTUP_TOOLCHAIN=stable
 py=$(command -v python3)
 "$py" -B -c 'import sys; assert sys.version_info >= (3, 12)'
 export PATH="$(dirname "$(rustup which --toolchain stable rustc)"):/usr/bin:$PATH"
-unset CARGO_TARGET_DIR RUSTFLAGS CARGO_ENCODED_RUSTFLAGS RUSTC_WRAPPER RUSTC_WORKSPACE_WRAPPER
+unset CARGO_TARGET_DIR RUSTFLAGS CARGO_ENCODED_RUSTFLAGS RUSTC_WRAPPER RUSTC_WORKSPACE_WRAPPER NOVA_RUST_TOOLCHAIN
 "$py" -B tools/verify.py "$work"
 "$py" -B tools/layout.py > "$work/layouts.json"
 cmp migration/layouts.json "$work/layouts.json"
