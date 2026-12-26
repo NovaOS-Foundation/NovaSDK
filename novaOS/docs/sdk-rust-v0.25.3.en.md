@@ -20,6 +20,15 @@ Code written for 0.2.0 rebuilds unchanged. The 0.2.0 and 0.2.1 archives are stil
 
 Python 3 and rustup are required. For x86_64: stable Rust with Cargo, rust-lld and the bare target. For ARM: the `nightly-2026-12-18` toolchain with the `rust-src` component.
 
+Install what is missing once, before building offline. The last command downloads the dependencies of the Rust library, which the ARM build needs even for `core` alone.
+
+```sh
+rustup target add --toolchain stable x86_64-unknown-none
+rustup toolchain install nightly-2026-12-18 --profile minimal --component rust-src
+cargo +nightly-2026-12-18 fetch --locked --manifest-path \
+  "$(rustc +nightly-2026-12-18 --print sysroot)/lib/rustlib/src/rust/library/Cargo.toml"
+```
+
 ```sh
 shasum -a 256 -c nova-system-0.2.2.tar.gz.sha256
 tar -xzf nova-system-0.2.2.tar.gz

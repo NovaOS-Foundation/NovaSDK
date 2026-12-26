@@ -1,6 +1,6 @@
 ## Reproduction hors ligne · Offline reproduction
 
-Python 3.12+, Git, Rust stable 1.99.1 (rustup), `nightly-2026-12-18` + `rust-src` (build.py aarch64), Apple Clang 21, `x86_64-unknown-none` et `aarch64-unknown-none-softfloat` préinstallés. Définir BUILD sur un répertoire privé existant de OS-build. Conserver 30 Gio libres. Utiliser un clone Git complet à la révision approuvée. Le registre local ne peut pas authentifier seul sa propre révision.
+Python 3.12+, Git, Rust stable 1.99.1 (rustup), `nightly-2026-12-18` + `rust-src` (build.py aarch64, dépendances de la bibliothèque Rust déjà en cache, voir le [guide](../novaOS/docs/sdk-rust-v0.25.3.md)), Apple Clang 21, `x86_64-unknown-none` et `aarch64-unknown-none-softfloat` préinstallés. Définir BUILD sur un répertoire privé existant de OS-build. Conserver 30 Gio libres. Utiliser un clone Git complet à la révision approuvée. Le registre local ne peut pas authentifier seul sa propre révision.
 
 Preinstall the tools and targets above. Use a full checkout at a trusted commit and an existing private BUILD directory under OS-build with 30 GiB left free throughout. The local manifest cannot authenticate its own revision.
 

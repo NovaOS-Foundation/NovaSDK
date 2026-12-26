@@ -18,13 +18,15 @@ Le code écrit pour 0.2.0 se recompile sans changement. Les archives 0.2.0 et 0.
 
 ## Construire l’exemple extrait
 
-Prérequis sur l’hôte : Python 3 et rustup. Pour x86_64, Rust stable avec Cargo, rust-lld et la cible nue. Pour ARM, la chaîne `nightly-2026-12-18` avec le composant `rust-src`. Vérifier les chaînes locales et installer une fois ce qui manque, avant la construction hors ligne.
+Prérequis sur l’hôte : Python 3 et rustup. Pour x86_64, Rust stable avec Cargo, rust-lld et la cible nue. Pour ARM, la chaîne `nightly-2026-12-18` avec le composant `rust-src`. Vérifier les chaînes locales et installer une fois ce qui manque, avant la construction hors ligne. La dernière commande télécharge une fois les dépendances de la bibliothèque Rust, que la construction ARM exige même pour `core` seul.
 
 ```sh
 rustup run stable rustc -Vv
 rustup target list --installed --toolchain stable
 rustup target add --toolchain stable x86_64-unknown-none
 rustup toolchain install nightly-2026-12-18 --profile minimal --component rust-src
+cargo +nightly-2026-12-18 fetch --locked --manifest-path \
+  "$(rustc +nightly-2026-12-18 --print sysroot)/lib/rustlib/src/rust/library/Cargo.toml"
 ```
 
 Placer l’archive et son fichier `.sha256` dans le même répertoire. Sous macOS, les commandes suivantes vérifient le fichier puis compilent le programme pour les deux architectures. La construction lit uniquement l’extraction et la chaîne Rust installée.
