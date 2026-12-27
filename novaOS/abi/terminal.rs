@@ -53,6 +53,11 @@ pub const ARG_MAX: usize = 2560;
 pub const LINE_MAX: usize = 2048;
 pub const ARG_COUNT: usize = 32;
 
+/// Programmes du catalogue, au rang que SPAWN attend. Un nom vide n'est pas lancé par un
+/// utilisateur.
+pub const PROGRAMS: [&str; 15] =
+    ["pwd", "ls", "cat", "head", "mkdir", "rm", "", "cp", "mv", "touch", "more", "wc", "tail", "rmdir", "vi"];
+
 /// Demandes au service des comptes par le port ACCOUNTS.
 ///
 /// Demande : un octet d'opération, puis ses champs, chacun précédé de sa longueur sur un octet.
@@ -86,6 +91,16 @@ pub mod accounts {
     pub const ID: u8 = 16;
     /// Champ : nom. Identifiant du compte, en 32 chiffres hexadécimaux, pour lui donner un fichier.
     pub const REFERENCE: u8 = 17;
+    /// Sans champ. Accord et mot de passe pour la demande que le service de fichiers vient
+    /// de poser (`files::SEAL`), et qu'il décrit lui-même.
+    pub const AUTHORIZE: u8 = 18;
+    /// Champ : minutes pendant lesquelles un programme autorisé sur une donnée surprotégée
+    /// n'a plus à redemander, zéro pour jamais. Sans champ, rend ce réglage.
+    pub const DURATION: u8 = 19;
+    /// Sans champ. Remplace son code de secours : l'ancien ne vaut plus rien.
+    pub const RECOVERY: u8 = 20;
+    pub const DURATION_DEFAULT: u8 = 15;
+    pub const DURATION_MAX: u8 = 60;
 
     pub const OK: u8 = 0;
     pub const FORBIDDEN: u8 = 1;

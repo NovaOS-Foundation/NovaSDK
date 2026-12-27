@@ -374,6 +374,18 @@ impl Client {
         q[w::PAYLOAD..w::PAYLOAD + value.len()].copy_from_slice(value);
         self.request(q).map(|_| ())
     }
+    /// Demande sur une donnée surprotégée : `SEAL_*`. `program` ne sert qu'à `SEAL_OPEN`.
+    /// Rend vrai s'il faut l'accord de l'utilisateur, ou rappeler `SEAL_COMMIT`. Lui et
+    /// `SEAL_CANCEL` n'ont pas de chemin.
+    pub fn seal(&mut self, action: u8, program: u64, path: &[u8]) -> rt::Result<bool> {
+        if !path.is_empty() {
+            self.path_fragment(0, path)?;
+        }
+        let mut q = w::frame(w::SEAL, self.session, 0);
+        q[2] = action;
+        w::set(&mut q, 24, program);
+        self.request(q).map(|a| w::word(&a, 32) != 0)
+    }
     pub fn rename(&mut self, src: u64, name: &[u8], dest: u64, to: &[u8]) -> rt::Result<()> {
         self.path_fragment(0, name)?;
         self.path_fragment(1, to)?;

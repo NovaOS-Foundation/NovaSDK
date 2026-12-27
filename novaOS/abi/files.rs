@@ -135,9 +135,15 @@ pub const PUBLISH_TEXT: u8 = 30;
 pub const COMPOSE_FEATURE: u64 = 1;
 /// Droits d'un objet, sur un volume qui en garde : handle et nom facultatif, comme STAT
 /// et LOOKUP_AT. Réponse : nom du propriétaire (32), nom du groupe (32), mode (u16), puis
-/// 1 si l'objet a ses propres droits, 0 s'il suit son dossier. UNSUPPORTED sinon.
+/// 1 si l'objet a ses propres droits, 0 s'il suit son dossier, puis sa protection :
+/// PLAIN, ENCRYPTED, SEALED_CLOSED ou SEALED_OPEN, plus SEALED_COPY. UNSUPPORTED sinon.
 pub const ACCESS: u8 = 31;
-pub const ACCESS_BYTES: usize = 67;
+pub const ACCESS_BYTES: usize = 68;
+pub const PLAIN: u8 = 0;
+pub const ENCRYPTED: u8 = 1;
+pub const SEALED_CLOSED: u8 = 2;
+pub const SEALED_OPEN: u8 = 3;
+pub const SEALED_COPY: u8 = 4;
 /// Changer les droits, réservé à la session principale. Chemin par PATH_FRAGMENT 0.
 /// SET_MODE : mode (u64 à 24). SET_GROUP : nom d'un groupe du compte. SET_OWNER :
 /// identifiant (16) puis nom du compte.
@@ -145,6 +151,32 @@ pub const SET_ACCESS: u8 = 32;
 pub const SET_MODE: u8 = 1;
 pub const SET_GROUP: u8 = 2;
 pub const SET_OWNER: u8 = 3;
+/// Données surprotégées, réservé à la session principale. PROTECT, OPEN et SHARE portent un
+/// chemin, et rendent 1 (u64 à 32) si `terminal::accounts::AUTHORIZE` doit poser la
+/// question à l'utilisateur. COMMIT exécute ensuite la demande, et rend 1 tant qu'il faut le
+/// rappeler. CANCEL l'abandonne, ou referme ce qu'OPEN a ouvert.
+///
+/// OPEN porte le rang d'un programme dans `terminal::PROGRAMS` (u64 à 24). Il n'ouvre
+/// l'objet qu'au prochain lancement de ce programme, jusqu'à sa fin. Il rend 0 si un accord
+/// donné il y a peu à ce programme pour cet objet vaut encore. Un chemin à l'intérieur d'un
+/// dossier surprotégé et fermé désigne ce dossier.
+pub const SEAL: u8 = 33;
+pub const SEAL_PROTECT: u8 = 1;
+pub const SEAL_OPEN: u8 = 2;
+pub const SEAL_SHARE: u8 = 3;
+pub const SEAL_COMMIT: u8 = 4;
+pub const SEAL_CANCEL: u8 = 5;
+/// Surprotégé, et pas ouvert à celui qui le demande.
+pub const SEALED: u64 = 31;
+/// Déplacement ou copie entre deux protections différentes.
+pub const MIXED: u64 = 32;
+/// Contenu chiffré altéré, jamais rendu.
+pub const ALTERED: u64 = 33;
+pub const UNPROTECTED: u64 = 34;
+/// Seule une copie peut perdre sa surprotection.
+pub const ORIGINAL: u64 = 35;
+/// Chiffré avec des clés que le compte a abandonnées : plus personne ne peut l'ouvrir.
+pub const LOST: u64 = 36;
 pub const EDIT_BODY: usize = 64;
 /// Default negotiated credit for the edited text, charged in addition to CoW staging.
 pub const EDIT_CREDIT: usize = 8 << 20;
