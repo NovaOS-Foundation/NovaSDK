@@ -7,6 +7,11 @@ pub const ERROR: u8 = 4;
 pub const DIRECTORY_COLOR: u8 = 64;
 /// Présentation VT réservée au propriétaire de la session interactive (INPUT | OUTPUT | EDIT).
 pub const SCREEN: u8 = 65;
+/// Comptes du PC, réservé au propriétaire de la session interactive. `adresse` désigne un tampon
+/// de ACCOUNT_BYTES octets : une demande de `longueur` octets y est remplacée par la réponse, dont
+/// la longueur est rendue. Format : module `accounts`. Aucun mot de passe n'y passe.
+pub const ACCOUNTS: u8 = 66;
+pub const ACCOUNT_BYTES: usize = 4096;
 /// Texte mis en forme : le port vaut STYLE, plus STYLE_BOLD, plus une couleur. Réservé au
 /// propriétaire de la session interactive (INPUT | OUTPUT | EDIT). La forme s'arrête avec le texte.
 pub const STYLE: u64 = 0x100;
@@ -47,6 +52,66 @@ pub const HEADER: usize = 40;
 pub const ARG_MAX: usize = 2560;
 pub const LINE_MAX: usize = 2048;
 pub const ARG_COUNT: usize = 32;
+
+/// Demandes au service des comptes par le port ACCOUNTS.
+///
+/// Demande : un octet d'opération, puis ses champs, chacun précédé de sa longueur sur un octet.
+/// Réponse : un octet d'état, un nombre u32 petit-boutiste, puis du texte UTF-8, une ligne par
+/// objet, colonnes séparées par des tabulations. Le mot de passe est saisi par le noyau.
+pub mod accounts {
+    /// Compte connecté : nom, 1 pour un administrateur, groupes séparés par des virgules.
+    pub const WHO: u8 = 1;
+    /// Champ : nom.
+    pub const LOGIN: u8 = 2;
+    pub const LOGOUT: u8 = 3;
+    pub const LOCK: u8 = 4;
+    /// Champs : nom, puis « 1 » pour un administrateur. Le premier compte l'est toujours.
+    pub const ADD: u8 = 5;
+    pub const DELETE: u8 = 6;
+    pub const SUSPEND: u8 = 7;
+    pub const RESUME: u8 = 8;
+    /// Champ : nom, ou aucun pour son propre mot de passe.
+    pub const PASSWORD: u8 = 9;
+    pub const GROUP_ADD: u8 = 10;
+    pub const GROUP_DELETE: u8 = 11;
+    /// Champs : nom, groupe.
+    pub const JOIN: u8 = 12;
+    pub const LEAVE: u8 = 13;
+    /// Champ : rang de la première ligne. Le nombre rendu est le total.
+    /// Nom, 1 pour un administrateur, 1 si suspendu, groupes.
+    pub const LIST: u8 = 14;
+    /// Même champ. Heure UTC, action, auteur, cible, nombre.
+    pub const AUDIT: u8 = 15;
+    /// Champ : nom. Réponse de WHO.
+    pub const ID: u8 = 16;
+
+    pub const OK: u8 = 0;
+    pub const FORBIDDEN: u8 = 1;
+    /// Nom ou mot de passe faux, sans distinction.
+    pub const FAILED: u8 = 2;
+    /// Trop d'essais. Le nombre est l'attente en secondes.
+    pub const WAIT: u8 = 3;
+    pub const INVALID: u8 = 4;
+    pub const EXISTS: u8 = 5;
+    pub const MISSING: u8 = 6;
+    pub const IN_USE: u8 = 7;
+    pub const FULL: u8 = 8;
+    pub const NO_MEMORY: u8 = 9;
+    /// La clé des comptes n'est pas ouverte.
+    pub const NO_KEY: u8 = 10;
+    pub const UNREADABLE: u8 = 11;
+    /// Écriture non confirmée. Tout le monde est déconnecté jusqu'à la réouverture de la clé.
+    pub const UNCERTAIN: u8 = 12;
+    /// Clé neuve, sans aucun compte.
+    pub const EMPTY: u8 = 13;
+    pub const CANCELLED: u8 = 14;
+    pub const MISMATCH: u8 = 15;
+    pub const CONNECTED: u8 = 16;
+    pub const NOBODY: u8 = 17;
+    /// Mot de passe trop court ou trop long.
+    pub const PASSWORD_LENGTH: u8 = 18;
+    pub const HEADER: usize = 5;
+}
 
 /// Un scalaire affichable tel quel sur le terminal. Les sauts de ligne sont traités par le flux.
 pub fn printable(c: char) -> bool {
