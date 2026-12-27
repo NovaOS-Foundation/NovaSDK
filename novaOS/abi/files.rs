@@ -133,6 +133,18 @@ pub const PAGE_FEATURE: u64 = 1;
 /// Atomic, create-only composition from the read-only source of a selected group.
 pub const PUBLISH_TEXT: u8 = 30;
 pub const COMPOSE_FEATURE: u64 = 1;
+/// Droits d'un objet, sur un volume qui en garde : handle et nom facultatif, comme STAT
+/// et LOOKUP_AT. Réponse : nom du propriétaire (32), nom du groupe (32), mode (u16), puis
+/// 1 si l'objet a ses propres droits, 0 s'il suit son dossier. UNSUPPORTED sinon.
+pub const ACCESS: u8 = 31;
+pub const ACCESS_BYTES: usize = 67;
+/// Changer les droits, réservé à la session principale. Chemin par PATH_FRAGMENT 0.
+/// SET_MODE : mode (u64 à 24). SET_GROUP : nom d'un groupe du compte. SET_OWNER :
+/// identifiant (16) puis nom du compte.
+pub const SET_ACCESS: u8 = 32;
+pub const SET_MODE: u8 = 1;
+pub const SET_GROUP: u8 = 2;
+pub const SET_OWNER: u8 = 3;
 pub const EDIT_BODY: usize = 64;
 /// Default negotiated credit for the edited text, charged in addition to CoW staging.
 pub const EDIT_CREDIT: usize = 8 << 20;

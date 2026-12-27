@@ -131,6 +131,7 @@ impl Client {
                     | w::RMDIR
                     | w::RENAME_AT
                     | w::UNLINK_AT
+                    | w::SET_ACCESS
             ) || (matches!(q[1], w::OPEN | w::OPEN_AT) && q[2] & w::CREATE != 0)
             {
                 w::UNCERTAIN
@@ -359,6 +360,19 @@ impl Client {
             self.path_fragment(0, name)?;
         }
         self.request(q)
+    }
+    /// Droits d'un objet. `what` : SET_MODE, SET_GROUP ou SET_OWNER.
+    pub fn set_access(&mut self, path: &[u8], what: u8, mode: u64, value: &[u8]) -> rt::Result<()> {
+        if value.len() > w::FRAGMENT {
+            return Err(rt::LIMIT);
+        }
+        self.path_fragment(0, path)?;
+        let mut q = w::frame(w::SET_ACCESS, self.session, 0);
+        q[2] = what;
+        w::set(&mut q, 24, mode);
+        w::size(&mut q, value.len());
+        q[w::PAYLOAD..w::PAYLOAD + value.len()].copy_from_slice(value);
+        self.request(q).map(|_| ())
     }
     pub fn rename(&mut self, src: u64, name: &[u8], dest: u64, to: &[u8]) -> rt::Result<()> {
         self.path_fragment(0, name)?;

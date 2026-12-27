@@ -84,6 +84,8 @@ pub mod accounts {
     pub const AUDIT: u8 = 15;
     /// Champ : nom. Réponse de WHO.
     pub const ID: u8 = 16;
+    /// Champ : nom. Identifiant du compte, en 32 chiffres hexadécimaux, pour lui donner un fichier.
+    pub const REFERENCE: u8 = 17;
 
     pub const OK: u8 = 0;
     pub const FORBIDDEN: u8 = 1;

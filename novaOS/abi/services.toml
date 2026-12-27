@@ -5,7 +5,7 @@ source = "abi/files.rs"
 statuses = ["NOT_FOUND", "CORRUPT", "UNCERTAIN", "FULL", "BUSY", "UNSUPPORTED", "IO", "EXISTS", "NOT_EMPTY", "NOT_DIR", "IS_DIR"]
 groups = [
   ["user/novafs/files.rs#dispatch", "MOUNT INFO OPEN READ WRITE SYNC CLOSE"],
-  ["user/novafs/files/namespace.rs#directory_request", "PATH_FRAGMENT DIR_OPEN LOOKUP_AT OPEN_AT READDIR MKDIR_AT RMDIR UNLINK_AT RENAME_AT STAT DIR_CLOSE CHDIR GETCWD"],
+  ["user/novafs/files/namespace.rs#directory_request", "PATH_FRAGMENT DIR_OPEN LOOKUP_AT OPEN_AT READDIR MKDIR_AT RMDIR UNLINK_AT RENAME_AT STAT DIR_CLOSE CHDIR GETCWD ACCESS SET_ACCESS"],
   ["user/novafs/files.rs#serve", "DELEGATE STAGE"],
   ["user/novafs/files/selected.rs#execute", "CREATE_NEW MOVE_SELECTED TOUCH_SELECTED PUBLISH_COPY COPY_RANGE PUBLISH_TEXT"],
   ["user/novafs/files.rs#read_page", "READ_PAGE"],

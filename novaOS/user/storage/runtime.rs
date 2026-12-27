@@ -63,6 +63,24 @@ pub fn config(word: usize) -> u64 {
     }
 }
 
+/// Mot 13 d'une session dont le disque est sur la clé de démarrage du PC.
+#[allow(dead_code)]
+pub const PERSISTANT: u64 = u64::from_le_bytes(*b"NOVACLE1");
+/// Attente d'une réponse du support. Une clé peut mettre plusieurs secondes : le noyau
+/// renonce le premier (55 s), puis le service, puis le client (60 s).
+#[allow(dead_code)]
+pub fn patience() -> u64 {
+    if config(1) == 41 && config(13) == PERSISTANT { 14_500 } else { TIMEOUT }
+}
+
+/// Mots posés par le noyau après la configuration : le compte que sert cette session.
+#[allow(dead_code)]
+pub fn identite(mot: usize) -> u64 {
+    assert!(mot < 512 - 32);
+    // Sûreté : même page que `config`, entièrement projetée et écrite avant le démarrage.
+    unsafe { (&*(0x401000 as *const core::sync::atomic::AtomicU64).add(32 + mot)).load(core::sync::atomic::Ordering::Acquire) }
+}
+
 #[path = "client_io.rs"]
 mod client_io;
 pub use client_io::*;
