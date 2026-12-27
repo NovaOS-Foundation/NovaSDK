@@ -90,6 +90,8 @@ Les binaires de démonstration v0.6.0 utilisant `int 0x81` ou `svc #0x51` doiven
 
 Sur le port SCREEN, FRESH_LINE (6) termine la ligne si le dernier texte du terminal la laisse ouverte. CLEAR_SCREEN (7) efface l’écran et place le curseur en haut à gauche. L’entrée en écran alternatif conserve l’état de ligne de l’écran principal. À la sortie, le terminal restaure cet état pour une reprise à la bonne ligne. Ces deux nouvelles actions exigent les droits INPUT, OUTPUT et EDIT du propriétaire du terminal et un argument nul.
 
+Un port CONSOLE de `STYLE` (0x100) à 0x11f écrit un texte mis en forme : `STYLE_BOLD` (0x10) pour le gras, `STYLE_COLOR` (0x08) avec une couleur ANSI de 0 à 7 dans les trois bits de poids faible. L’adresse, la longueur et les caractères admis sont ceux d’OUTPUT. La forme s’arrête avec le texte : aucun état ne reste dans le terminal. L’appel exige INPUT, OUTPUT et EDIT, donc un programme lancé par `nsh` reçoit DENIED et ne peut pas imiter l’invite. Une forme vide, une couleur sans `STYLE_COLOR` ou un autre bit donnent BAD_ARGUMENT. Disponible depuis NovaOS v0.26.4.
+
 ## Extension expérimentale de la phase 1 de v0.20.0
 
 Les sélecteurs natifs `0x10060` à `0x10068` couvrent les membres d’un processus, leur TLS et leurs attentes. Le noyau valide désormais le retour utilisateur sur la pile du membre appelant. [Contrat, droits et qualification](rust-threads-v0.20.0.md#contrat-des-appels-natifs)

@@ -7,6 +7,14 @@ pub const ERROR: u8 = 4;
 pub const DIRECTORY_COLOR: u8 = 64;
 /// Présentation VT réservée au propriétaire de la session interactive (INPUT | OUTPUT | EDIT).
 pub const SCREEN: u8 = 65;
+/// Texte mis en forme : le port vaut STYLE, plus STYLE_BOLD, plus une couleur. Réservé au
+/// propriétaire de la session interactive (INPUT | OUTPUT | EDIT). La forme s'arrête avec le texte.
+pub const STYLE: u64 = 0x100;
+/// Couleur présente. Les trois bits de poids faible suivent l'ordre ANSI, de noir (0) à blanc (7).
+pub const STYLE_COLOR: u64 = 0x08;
+pub const STYLE_BOLD: u64 = 0x10;
+/// Mot de configuration de nsh : 1 lorsque sa session s'affiche sur l'écran du PC.
+pub const PC_SCREEN: usize = 10;
 pub const ENTER_SCREEN: u64 = 0;
 pub const LEAVE_SCREEN: u64 = 1;
 pub const POSITION: u64 = 2;
