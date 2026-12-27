@@ -1,10 +1,14 @@
-# SDK Rust nova-system 0.2.2 pour NovaOS
+# SDK Rust nova-system 0.2.3 pour NovaOS
 
-Cette archive source permet de construire sur l’hôte des applications Rust natives pour NovaOS v0.25.3. Elle regroupe la crate `no_std`, ses définitions ABI, les sources du transport fichier, le script de liaison, le lanceur de compilation et un projet exemple doté de son verrou Cargo. La licence MIT figure dans `LICENSE`. Les versions de l’ABI native (1), du protocole fichier (2) et de la crate (0.2.2) sont indépendantes.
+Cette archive source permet de construire sur l’hôte des applications Rust natives pour NovaOS v0.25.3. Elle regroupe la crate `no_std`, ses définitions ABI, les sources du transport fichier, le script de liaison, le lanceur de compilation et un projet exemple doté de son verrou Cargo. La licence MIT figure dans `LICENSE`. Les versions de l’ABI native (1), du protocole fichier (2) et de la crate (0.2.3) sont indépendantes.
 
 [English](sdk-rust-v0.25.3.en.md)
 
-## Changements depuis 0.2.1
+## Changements depuis 0.2.2
+
+`abi/files.rs` décrit la portée `SELECT_REPLACE`, que `nsh` emploie pour enregistrer un fichier de `vi` par-dessus l’ancien. La bibliothèque ne l’expose pas. Aucune fonction ne change : une application faite avec 0.2.2 n’a pas à être reconstruite.
+
+## Changements de 0.2.1 à 0.2.2
 
 Sur un processeur ARM doté de BTI, NovaOS arrête tout programme dont un saut indirect mène à une instruction sans marqueur. Les applications construites avec 0.2.1 n’ont aucun marqueur : les reconstruire avec 0.2.2. Le lanceur emploie pour ARM la chaîne `nightly-2026-12-18`, car Rust stable ne produit pas ces marqueurs, et recompile `core`. L’éditeur de liens refuse tout objet non marqué. Une application qui contient de l’assembleur doit placer `bti c` au début de chaque fonction appelée par adresse, et au point d’entrée. Les applications x86_64 restent construites avec Rust stable.
 
@@ -14,7 +18,7 @@ Sur un processeur ARM doté de BTI, NovaOS arrête tout programme dont un saut i
 - Le script de liaison place l’application à une adresse fixe et ne produit plus de segment `DYNAMIC`, que le noyau refuse.
 - L’archive contient tous les fichiers sources nécessaires à la construction.
 
-Le code écrit pour 0.2.0 se recompile sans changement. Les archives 0.2.0 et 0.2.1 restent distribuées comme références historiques.
+Le code écrit pour 0.2.0 se recompile sans changement. Les archives 0.2.0, 0.2.1 et 0.2.2 restent distribuées comme références historiques.
 
 ## Construire l’exemple extrait
 
@@ -32,9 +36,9 @@ cargo +nightly-2026-12-18 fetch --locked --manifest-path \
 Placer l’archive et son fichier `.sha256` dans le même répertoire. Sous macOS, les commandes suivantes vérifient le fichier puis compilent le programme pour les deux architectures. La construction lit uniquement l’extraction et la chaîne Rust installée.
 
 ```sh
-shasum -a 256 -c nova-system-0.2.2.tar.gz.sha256
-tar -xzf nova-system-0.2.2.tar.gz
-cd nova-system-0.2.2
+shasum -a 256 -c nova-system-0.2.3.tar.gz.sha256
+tar -xzf nova-system-0.2.3.tar.gz
+cd nova-system-0.2.3
 python3 build.py aarch64
 python3 build.py x86_64
 ```

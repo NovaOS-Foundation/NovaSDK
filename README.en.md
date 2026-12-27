@@ -2,7 +2,7 @@
 
 [Français](README.md) · [Review report](migration/README.en.md) · [Commands](migration/replay.md) · [Documents in context](migration/sources.md)
 
-This MIT repository supplies the existing Rust `nova-system` 0.2.2 library, C and C++ interfaces and NovaOS v1 client contracts. Identify the extraction by its Git commit. Version 0.2.1 fixes the archive and adds the `random` and `filter` modules. Version 0.2.2 lets ARM applications run on a processor that checks indirect branches ([guide](novaOS/docs/sdk-rust-v0.25.3.en.md)). Monorepo integration awaits approval.
+This MIT repository supplies the existing Rust `nova-system` 0.2.3 library, C and C++ interfaces and NovaOS v1 client contracts. Identify the extraction by its Git commit. Version 0.2.1 fixes the archive and adds the `random` and `filter` modules. Version 0.2.2 lets ARM applications run on a processor that checks indirect branches ([guide](novaOS/docs/sdk-rust-v0.25.3.en.md)). Monorepo integration awaits approval.
 
 | Path | Contents |
 |---|---|

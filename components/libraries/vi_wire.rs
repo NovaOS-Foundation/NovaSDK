@@ -15,6 +15,9 @@ pub const KEY: u8 = 3;
 pub const BEGIN: u8 = 4;
 pub const NAME: u8 = 5;
 pub const TEXT: u8 = 6;
+/// Vide, ou [1] pour demander à nsh de remplacer un autre fichier existant.
+/// La réponse [1] signale que les pages différées suivent le fichier remplacé :
+/// le préfixe d'origine de l'éditeur est alors périmé.
 pub const SAVE: u8 = 7;
 pub const FIN: u8 = 8;
 

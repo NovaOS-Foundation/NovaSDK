@@ -111,6 +111,13 @@ pub const TOUCH_SELECTED: u8 = 25;
 pub const SELECT_COPY_TREE: u8 = 8;
 pub const SELECT_COPY_DEST: u8 = 9;
 pub const PUBLISH_COPY: u8 = 26;
+/// Destination occupée par un fichier ordinaire, épinglé à la sélection.
+/// Exige TRAVERSE, ADD, REMOVE et FILE_WRITE sur son répertoire. CREATE_NEW
+/// prépare une candidate privée. PUBLISH_COPY porte l'identité (u64 à 24) et la
+/// révision (u64 à 32) attendues de l'ancien fichier, puis bascule le nom en une
+/// seule transaction. Un ancien fichier modifié entre-temps rend REVOKED.
+/// Les autres sélections gardent leur refus d'un nom occupé.
+pub const SELECT_REPLACE: u8 = 10;
 
 // Portées supplémentaires. REMOVE_ENTRY demeure limité à UNLINK_AT.
 pub const REMOVE_EMPTY_DIR: u8 = 7;
