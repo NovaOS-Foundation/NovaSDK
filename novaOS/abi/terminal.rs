@@ -19,8 +19,29 @@ pub const STYLE: u64 = 0x100;
 pub const STYLE_COLOR: u64 = 0x08;
 pub const STYLE_BOLD: u64 = 0x10;
 pub const STYLE_UNDERLINE: u64 = 0x20;
-/// Mot de configuration de nsh : 1 lorsque sa session s'affiche sur l'écran du PC.
+/// Mot de configuration de nsh sur un PC, zéro ailleurs.
 pub const PC_SCREEN: usize = 10;
+/// Sa session s'affiche à l'écran.
+pub const ON_SCREEN: u64 = 1;
+/// Il exécute une tâche planifiée, sans écran ni clavier.
+pub const ON_SCHEDULE: u64 = 2;
+/// Il garde la clé ouverte pendant que les tâches planifiées passent, puis se termine.
+pub const ON_WATCH: u64 = 3;
+/// Adresse d'une lecture INPUT que des tâches planifiées peuvent interrompre quand personne
+/// ne tape : `WOULD_BLOCK`. Sans compte connecté seulement, à une invite vide.
+pub const INPUT_IDLE: u64 = 1;
+/// Tâches planifiées d'un PC. Avec un tampon de `TASK_BYTES` octets, la tâche en cours y lit
+/// ce qu'elle doit faire : trois longueurs en u32, puis la réponse de `accounts::WHO`, son
+/// environnement (« NOM=valeur » suivi d'un zéro) et sa commande.
+pub const TASK: u8 = 67;
+pub const TASK_BYTES: usize = 24 * 1024;
+/// Fin d'une tâche qui n'a pas pu entrer dans son dossier de départ.
+pub const TASK_NO_HOME: u64 = 0x100;
+/// Adresses sans tampon. Avant de fermer la session : attend la tâche en cours, sans excès,
+/// et n'en laisse plus commencer.
+pub const TASK_FINISH: u64 = 0;
+/// Attend qu'il n'y ait plus de tâche, ou que quelqu'un tape.
+pub const TASK_WATCH: u64 = 1;
 pub const ENTER_SCREEN: u64 = 0;
 pub const LEAVE_SCREEN: u64 = 1;
 pub const POSITION: u64 = 2;
@@ -29,6 +50,9 @@ pub const QUERY_SIZE: u64 = 4;
 pub const READ_TIMED: u64 = 5;
 pub const FRESH_LINE: u64 = 6;
 pub const CLEAR_SCREEN: u64 = 7;
+/// Efface la ligne du curseur, et `argument` lignes au-dessus. Le curseur revient à la
+/// première, comme si elles n'avaient pas été écrites.
+pub const ERASE_LINES: u64 = 8;
 pub const MAX_AXIS: u16 = 999;
 pub const EDIT: u8 = 8;
 pub const LAUNCH: u8 = 16;
@@ -100,6 +124,15 @@ pub mod accounts {
     pub const DURATION: u8 = 19;
     /// Sans champ. Remplace son code de secours : l'ancien ne vaut plus rien.
     pub const RECOVERY: u8 = 20;
+    /// Table crontab, en octets quelconques. Nom, vide pour la sienne, puis rang du premier
+    /// octet voulu en u32. Le nombre rendu est la longueur totale.
+    pub const TABLE_READ: u8 = 21;
+    /// Nom de même, longueur totale et rang du morceau en u32, puis ce morceau. La table
+    /// n'est remplacée qu'avec le dernier, en une fois.
+    pub const TABLE_WRITE: u8 = 22;
+    /// Nom de même.
+    pub const TABLE_DELETE: u8 = 23;
+    pub const TABLE_BYTES: usize = 16 * 1024;
     pub const DURATION_DEFAULT: u8 = 15;
     pub const DURATION_MAX: u8 = 60;
 
@@ -128,6 +161,8 @@ pub mod accounts {
     pub const NOBODY: u8 = 17;
     /// Mot de passe trop court ou trop long.
     pub const PASSWORD_LENGTH: u8 = 18;
+    /// Ce compte n'a pas de table crontab.
+    pub const NO_TABLE: u8 = 19;
     pub const HEADER: usize = 5;
 }
 

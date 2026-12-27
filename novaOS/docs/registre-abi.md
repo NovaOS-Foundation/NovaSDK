@@ -34,9 +34,9 @@ Les noms qualifiés correspondent aux constantes Rust. Le lien noyau mène au tr
 | 0x10040 | block::PORTAL | pilote bloc / 0.10.0 / active | bail, *mut trame bloc, 128 → 128 | pilote titulaire, thread principal | DENIED, BAD_ARGUMENT, BAD_ADDRESS, REVOKED, CLOSED, REFUSED | [device](../kernel/src/sched/process/syscall.rs#L323) | — |
 | 0x10041 | native::HEAP_RESIZE | mémoire / 0.11.0 / active | ancienne borne, nouvelle borne, 0 → borne exclusive du tas | tas du processus, zéro/zéro consulte la borne | BAD_ARGUMENT, NO_MEMORY | [call](../kernel/src/sched/process/syscall.rs#L153) | [memory::heap_end](../libs/nova-system/src/lib.rs#L77), [memory::resize_heap](../libs/nova-system/src/lib.rs#L86) |
 | 0x10042 | terminal::SPAWN | lanceur / 0.13.0 / active | indice, *const paquet, longueur → droit de suivi | LAUNCH, thread principal et catalogue | DENIED, BAD_ARGUMENT, BAD_ADDRESS, LIMIT, NO_MEMORY | [spawn_program](../kernel/src/sched/process/ipc/spawn.rs#L93) | — |
-| 0x10043 | terminal::CONSOLE | terminal / 0.13.0 / active | opération, adresse ou sous-opération, taille ou arguments → selon le port | droits terminal de la session, thread principal | DENIED, BAD_ARGUMENT, BAD_ADDRESS, TIMED_OUT, REFUSED | [console_io](../kernel/src/sched/process/syscall.rs#L533) | — |
+| 0x10043 | terminal::CONSOLE | terminal / 0.13.0 / active | opération, adresse ou sous-opération, taille ou arguments → selon le port | droits terminal de la session, thread principal | DENIED, BAD_ARGUMENT, BAD_ADDRESS, TIMED_OUT, REFUSED | [console_io](../kernel/src/sched/process/syscall.rs#L548) | — |
 | 0x10044 | native::CLOCK_UTC | horloge / 0.14.0 / active | 0, 0, 0 → secondes UTC depuis 1970 | aucun droit additionnel | REFUSED, BAD_ARGUMENT | [call](../kernel/src/sched/process/syscall.rs#L153) | [clock::utc_seconds](../libs/nova-system/src/lib.rs#L71) |
-| 0x10045 | terminal::PROCESS_SAMPLE | observation / 0.16.3 / active | indice, *mut sortie, 24 → 0 absent ou 1 présent | OBSERVE_SESSION, thread principal | DENIED, BAD_ARGUMENT, BAD_ADDRESS | [sample_process](../kernel/src/sched/process/syscall.rs#L467) | — |
+| 0x10045 | terminal::PROCESS_SAMPLE | observation / 0.16.3 / active | indice, *mut sortie, 24 → 0 absent ou 1 présent | OBSERVE_SESSION, thread principal | DENIED, BAD_ARGUMENT, BAD_ADDRESS | [sample_process](../kernel/src/sched/process/syscall.rs#L478) | — |
 | 0x10046 | block::PAGE_PORTAL | pilote bloc / 0.16.6 / active | bail, *mut trame bloc, adresse page → 4096 | pilote titulaire, thread principal | DENIED, BAD_ARGUMENT, BAD_ADDRESS, REVOKED, CLOSED, REFUSED | [device_page](../kernel/src/sched/process/syscall.rs#L283) | — |
 | 0x10060 | native::THREAD_CREATE | threads applicatifs / 0.20.0 / active | adresse RX, argument scalaire, pages pile → droit de jonction | extension admise au catalogue | DENIED, BAD_ARGUMENT, BAD_ADDRESS, LIMIT, NO_MEMORY | [create_member](../kernel/src/sched/process/threads.rs#L85) | [thread::spawn](../libs/nova-system/src/thread.rs#L18) |
 | 0x10061 | native::THREAD_EXIT | threads applicatifs / 0.20.0 / active | résultat, 0, 0 → sans retour | extension admise | DENIED, BAD_ARGUMENT | [exit](../kernel/src/sched/process/threads.rs#L232) | [thread::exit](../libs/nova-system/src/thread.rs#L13) |
@@ -47,18 +47,18 @@ Les noms qualifiés correspondent aux constantes Rust. Le lien noyau mène au tr
 | 0x10066 | native::THREAD_TLS | threads applicatifs / 0.20.0 / active | 0, 0, 0 → adresse de la page TLS | extension admise | DENIED, BAD_ARGUMENT, NO_MEMORY | [tls](../kernel/src/sched/process/threads.rs#L408) | [thread::tls_get](../libs/nova-system/src/thread.rs#L84), [thread::tls_set](../libs/nova-system/src/thread.rs#L88) |
 | 0x10067 | native::THREAD_WAIT | threads applicatifs / 0.20.0 / active | *mut mot aligné, valeur attendue, délai ticks → 0 | extension admise, mot RW local | DENIED, BAD_ARGUMENT, BAD_ADDRESS, WOULD_BLOCK, TIMED_OUT, CANCELLED, LIMIT | [wait_word](../kernel/src/sched/process/threads.rs#L344) | [sync::wait](../libs/nova-system/src/sync.rs#L10) |
 | 0x10068 | native::THREAD_NOTIFY | threads applicatifs / 0.20.0 / active | *mut mot aligné, maximum, 0 → nombre de réveils | extension admise, mot RW local | DENIED, BAD_ARGUMENT, BAD_ADDRESS | [notify](../kernel/src/sched/process/threads.rs#L378) | [sync::notify](../libs/nova-system/src/sync.rs#L19) |
-| 0x10070 | instances::INFO | instances / 0.21.0 phase 1 / active | mode, sortie éventuelle, 0 ou 32 → numéro local, installation ou 32 | instance de l’appelant | BAD_ARGUMENT, REFUSED, BAD_ADDRESS, CANCELLED | [instance_call](../kernel/src/sched/process/ipc/spawn.rs#L305) | — |
-| 0x10071 | instances::WORKER | instances / 0.21.0 phase 1 / active | *const identité, argument, 32 → droit de suivi | principal admis, même instance, thread principal | DENIED, BAD_ARGUMENT, BAD_ADDRESS, REFUSED, LIMIT, NO_MEMORY, CANCELLED | [instance_call](../kernel/src/sched/process/ipc/spawn.rs#L305) | — |
-| 0x10072 | instances::STOP | instances / 0.21.0 phase 1 / active | droit de suivi, *const identité, 32 → 0 | offre de la cible et droit de suivi, thread principal | DENIED, BAD_ARGUMENT, BAD_ADDRESS, REFUSED, CANCELLED | [instance_call](../kernel/src/sched/process/ipc/spawn.rs#L305) | — |
-| 0x10073 | instances::OFFER_STOP | instances / 0.21.0 phase 1 / active | *const identité, 0, 32 → 0 | principal admissible et identité propre | DENIED, BAD_ARGUMENT, BAD_ADDRESS, REFUSED, CANCELLED | [instance_call](../kernel/src/sched/process/ipc/spawn.rs#L305) | — |
+| 0x10070 | instances::INFO | instances / 0.21.0 phase 1 / active | mode, sortie éventuelle, 0 ou 32 → numéro local, installation ou 32 | instance de l’appelant | BAD_ARGUMENT, REFUSED, BAD_ADDRESS, CANCELLED | [instance_call](../kernel/src/sched/process/ipc/spawn.rs#L310) | — |
+| 0x10071 | instances::WORKER | instances / 0.21.0 phase 1 / active | *const identité, argument, 32 → droit de suivi | principal admis, même instance, thread principal | DENIED, BAD_ARGUMENT, BAD_ADDRESS, REFUSED, LIMIT, NO_MEMORY, CANCELLED | [instance_call](../kernel/src/sched/process/ipc/spawn.rs#L310) | — |
+| 0x10072 | instances::STOP | instances / 0.21.0 phase 1 / active | droit de suivi, *const identité, 32 → 0 | offre de la cible et droit de suivi, thread principal | DENIED, BAD_ARGUMENT, BAD_ADDRESS, REFUSED, CANCELLED | [instance_call](../kernel/src/sched/process/ipc/spawn.rs#L310) | — |
+| 0x10073 | instances::OFFER_STOP | instances / 0.21.0 phase 1 / active | *const identité, 0, 32 → 0 | principal admissible et identité propre | DENIED, BAD_ARGUMENT, BAD_ADDRESS, REFUSED, CANCELLED | [instance_call](../kernel/src/sched/process/ipc/spawn.rs#L310) | — |
 | 0x10074 | instances::WATCH | instances / 0.21.0 phase 1 / active | étape, incarnation volatile, 0 → selon étape | gestionnaire lié | DENIED, BAD_ARGUMENT, REFUSED | [watch](../kernel/src/sched/process/supervision.rs#L77) | — |
-| 0x10075 | instances::OFFERED | instances / 0.21.0 phase 1 / active | droit de suivi, *mut identité, 32 → 32 | offre de la cible et droit de suivi, thread principal | DENIED, BAD_ARGUMENT, BAD_ADDRESS, REFUSED, CANCELLED | [instance_call](../kernel/src/sched/process/ipc/spawn.rs#L305) | — |
+| 0x10075 | instances::OFFERED | instances / 0.21.0 phase 1 / active | droit de suivi, *mut identité, 32 → 32 | offre de la cible et droit de suivi, thread principal | DENIED, BAD_ARGUMENT, BAD_ADDRESS, REFUSED, CANCELLED | [instance_call](../kernel/src/sched/process/ipc/spawn.rs#L310) | — |
 | 0x10076 | tmp::CAP | tmp privé / 0.21.0 phase 2 / active | 0, 0, 0 → capacité privée de l’instance | capacité locale déjà attribuée à ce processus, bail actif | BAD_ARGUMENT, DENIED, CANCELLED | [call](../kernel/src/sched/process/tmp.rs#L508) | — |
 | 0x10077 | tmp::CALL | tmp privé / 0.21.0 phase 2 / active | capacité, *mut trame fichier, 128 → OK, valeur 128 après copie de la réponse. Pour une E/S terminée par TMP_COMPLETE avec un statut de 1…255, TMP_CALL transmet ce statut à l’identique, valeur 0. Les erreurs propres au courtier utilisent aussi le champ statut, valeur 0. À la perte du service, une demande en file reçoit CLOSED. Entre NEXT et COMPLETE elle reçoit files::UNCERTAIN. Après COMPLETE, l’appelant d’origine reçoit le résultat acquitté ou BAD_ADDRESS si son tampon de réponse est devenu inaccessible après un succès. Tout nouvel appel avec la capacité retirée reçoit DENIED. | processus titulaire du bail actif, trame lisible et inscriptible | BAD_ARGUMENT, BAD_ADDRESS, DENIED, LIMIT, NO_MEMORY, CANCELLED, REVOKED, CLOSED, TIMED_OUT, REFUSED, files::UNCERTAIN, files::NOT_FOUND, files::CORRUPT, files::FULL, files::BUSY, files::UNSUPPORTED, files::IO, files::EXISTS, files::NOT_EMPTY, files::NOT_DIR, files::IS_DIR | [io](../kernel/src/sched/process/tmp.rs#L356) | — |
-| 0x10078 | tmp::WORKER | tmp privé / 0.21.0 phase 2 / active | *const identité, argument, 32 → droit de suivi du travailleur | thread principal du principal admis, droit de création, identité complète courante et capacité tmp active à déléguer | BAD_ARGUMENT, BAD_ADDRESS, DENIED, REFUSED, LIMIT, NO_MEMORY, CANCELLED | [instance_call](../kernel/src/sched/process/ipc/spawn.rs#L305) | — |
+| 0x10078 | tmp::WORKER | tmp privé / 0.21.0 phase 2 / active | *const identité, argument, 32 → droit de suivi du travailleur | thread principal du principal admis, droit de création, identité complète courante et capacité tmp active à déléguer | BAD_ARGUMENT, BAD_ADDRESS, DENIED, REFUSED, LIMIT, NO_MEMORY, CANCELLED | [instance_call](../kernel/src/sched/process/ipc/spawn.rs#L310) | — |
 | 0x10079 | tmp::NEXT | tmp privé / 0.21.0 phase 2 / active | handle de réception, *mut enveloppe, 168 → ticket de la demande remise | serveur NovaFS admis pour ce montage, droit RECEIVE local | BAD_ARGUMENT, BAD_ADDRESS, DENIED, WOULD_BLOCK, REFUSED, LIMIT, CLOSED, CANCELLED | [next](../kernel/src/sched/process/tmp.rs#L425) | — |
 | 0x1007a | tmp::COMPLETE | tmp privé / 0.21.0 phase 2 / active | ticket, *const réponse de 128 octets pour IO réussi (0 pour CREATE/REMOVE), statut 0…255 → 0 | même serveur NovaFS, ticket de l’unique opération en vol | BAD_ARGUMENT, BAD_ADDRESS, DENIED, REVOKED, CLOSED, CANCELLED | [complete](../kernel/src/sched/process/tmp.rs#L446) | — |
-| 0x1007b | instances::SERVICE_PROCESS | processus supervisés / 0.21.0 phase 3 / active | opération, *mut 16 mots little-endian, 128 (NOW et DRAIN : 0, 0) → START : droit local avec PID et identité complète ; POLL : résultat collecté ; KILL : retrait de la famille ; NOW : millisecondes monotones ; DRAIN : arrêt du gestionnaire et confirmation du retrait des vues P9 | thread principal du gestionnaire lié par le démarrage P9 ; droit local du processus pour POLL et KILL ; seul le client initial peut demander DRAIN | DENIED, BAD_ARGUMENT, BAD_ADDRESS, REVOKED, CLOSED, LIMIT, NO_MEMORY, WOULD_BLOCK, REFUSED | [process](../kernel/src/sched/process/ipc/service.rs#L533) | — |
+| 0x1007b | instances::SERVICE_PROCESS | processus supervisés / 0.21.0 phase 3 / active | opération, *mut 16 mots little-endian, 128 (NOW et DRAIN : 0, 0) → START : droit local avec PID et identité complète ; POLL : résultat collecté ; KILL : retrait de la famille ; NOW : millisecondes monotones ; DRAIN : arrêt du gestionnaire et confirmation du retrait des vues P9 | thread principal du gestionnaire lié par le démarrage P9 ; droit local du processus pour POLL et KILL ; seul le client initial peut demander DRAIN | DENIED, BAD_ARGUMENT, BAD_ADDRESS, REVOKED, CLOSED, LIMIT, NO_MEMORY, WOULD_BLOCK, REFUSED | [process](../kernel/src/sched/process/ipc/service.rs#L556) | — |
 | 0x1007c | cache::CONTROL | cache applicatif / 0.21.0 phase 4 / active | opération, zéro (NEXT : endpoint, COMPLETE : ticket), *mut trame de 224 octets → NEXT remet un ticket à usage unique. OPEN retourne dans la trame un bail propre à l’instance et à la génération. Les autres opérations retournent zéro ou le statut du serveur. Une écriture remise sans confirmation reçoit files::UNCERTAIN. | identités attestées par le lanceur, vue du cache de l’instance ; purges étendues réservées à une autorité explicite ; RECOVER au service supervisé et NEXT/COMPLETE à l’unique serveur P9 | BAD_ARGUMENT, BAD_ADDRESS, DENIED, REVOKED, CLOSED, REFUSED, CANCELLED, TIMED_OUT, WOULD_BLOCK, LIMIT, NO_MEMORY, files::UNCERTAIN, files::NOT_FOUND, files::CORRUPT, files::FULL, files::BUSY, files::UNSUPPORTED, files::IO | [control](../kernel/src/sched/process/cache.rs#L446) | — |
 | 0x1007d | native::RANDOM_FILL | aléa / 0.25.1 / active | *mut tampon, longueur 1…256, 0 → longueur remplie | aucun droit additionnel | BAD_ARGUMENT, BAD_ADDRESS, REFUSED | [random_fill](../kernel/src/sched/process/syscall.rs#L41) | [random::fill](../libs/nova-system/src/random.rs#L8) |
 | 0x1007e | native::SYSCALL_FILTER | filtrage / 0.25.2 / active | masque bas, masque haut, 0 → 0 | aucun droit additionnel ; restriction seulement | BAD_ARGUMENT | [syscall_filter](../kernel/src/sched/process/syscall.rs#L75) | [filter::restrict](../libs/nova-system/src/filter.rs#L28) |
@@ -95,13 +95,13 @@ Le courtier tmp sérialise les opérations internes CREATE, REMOVE et IO dans un
 
 | Protocole | Opcode | Opération | Trame | Traitement ou transport | SDK Rust |
 |---|---|---|---|---|---|
-| fichiers | 1 | MOUNT | [files.rs](../abi/files.rs) | [dispatch](../user/novafs/files.rs#L277) | — |
-| fichiers | 2 | INFO | [files.rs](../abi/files.rs) | [dispatch](../user/novafs/files.rs#L277) | — |
-| fichiers | 3 | OPEN | [files.rs](../abi/files.rs) | [dispatch](../user/novafs/files.rs#L277) | — |
-| fichiers | 4 | READ | [files.rs](../abi/files.rs) | [dispatch](../user/novafs/files.rs#L277) | [File::read](../libs/nova-system/src/files.rs#L64), [Session::read_view](../libs/nova-system/src/files.rs#L25) |
-| fichiers | 5 | WRITE | [files.rs](../abi/files.rs) | [dispatch](../user/novafs/files.rs#L277) | [File::write](../libs/nova-system/src/files.rs#L69) |
-| fichiers | 6 | SYNC | [files.rs](../abi/files.rs) | [dispatch](../user/novafs/files.rs#L277) | [File::sync](../libs/nova-system/src/files.rs#L74) |
-| fichiers | 7 | CLOSE | [files.rs](../abi/files.rs) | [dispatch](../user/novafs/files.rs#L277) | [File::close](../libs/nova-system/src/files.rs#L77) |
+| fichiers | 1 | MOUNT | [files.rs](../abi/files.rs) | [dispatch](../user/novafs/files.rs#L280) | — |
+| fichiers | 2 | INFO | [files.rs](../abi/files.rs) | [dispatch](../user/novafs/files.rs#L280) | — |
+| fichiers | 3 | OPEN | [files.rs](../abi/files.rs) | [dispatch](../user/novafs/files.rs#L280) | — |
+| fichiers | 4 | READ | [files.rs](../abi/files.rs) | [dispatch](../user/novafs/files.rs#L280) | [File::read](../libs/nova-system/src/files.rs#L64), [Session::read_view](../libs/nova-system/src/files.rs#L25) |
+| fichiers | 5 | WRITE | [files.rs](../abi/files.rs) | [dispatch](../user/novafs/files.rs#L280) | [File::write](../libs/nova-system/src/files.rs#L69) |
+| fichiers | 6 | SYNC | [files.rs](../abi/files.rs) | [dispatch](../user/novafs/files.rs#L280) | [File::sync](../libs/nova-system/src/files.rs#L74) |
+| fichiers | 7 | CLOSE | [files.rs](../abi/files.rs) | [dispatch](../user/novafs/files.rs#L280) | [File::close](../libs/nova-system/src/files.rs#L77) |
 | fichiers | 8 | PATH_FRAGMENT | [files.rs](../abi/files.rs) | [directory_request](../user/novafs/files/namespace.rs#L123) | — |
 | fichiers | 9 | DIR_OPEN | [files.rs](../abi/files.rs) | [directory_request](../user/novafs/files/namespace.rs#L123) | [Session::directory](../libs/nova-system/src/files.rs#L50) |
 | fichiers | 10 | LOOKUP_AT | [files.rs](../abi/files.rs) | [directory_request](../user/novafs/files/namespace.rs#L123) | — |
@@ -117,16 +117,16 @@ Le courtier tmp sérialise les opérations internes CREATE, REMOVE et IO dans un
 | fichiers | 20 | GETCWD | [files.rs](../abi/files.rs) | [directory_request](../user/novafs/files/namespace.rs#L123) | — |
 | fichiers | 31 | ACCESS | [files.rs](../abi/files.rs) | [directory_request](../user/novafs/files/namespace.rs#L123) | — |
 | fichiers | 32 | SET_ACCESS | [files.rs](../abi/files.rs) | [directory_request](../user/novafs/files/namespace.rs#L123) | — |
-| fichiers | 33 | SEAL | [files.rs](../abi/files.rs) | [sceller](../user/novafs/files/scellement.rs#L86) | — |
-| fichiers | 21 | DELEGATE | [files.rs](../abi/files.rs) | [serve](../user/novafs/files.rs#L780) | — |
-| fichiers | 22 | STAGE | [files.rs](../abi/files.rs) | [serve](../user/novafs/files.rs#L780) | — |
+| fichiers | 33 | SEAL | [files.rs](../abi/files.rs) | [sceller](../user/novafs/files/scellement.rs#L89) | — |
+| fichiers | 21 | DELEGATE | [files.rs](../abi/files.rs) | [serve](../user/novafs/files.rs#L792) | — |
+| fichiers | 22 | STAGE | [files.rs](../abi/files.rs) | [serve](../user/novafs/files.rs#L792) | — |
 | fichiers | 23 | CREATE_NEW | [files.rs](../abi/files.rs) | [execute](../user/novafs/files/selected.rs#L216) | — |
 | fichiers | 24 | MOVE_SELECTED | [files.rs](../abi/files.rs) | [execute](../user/novafs/files/selected.rs#L216) | — |
 | fichiers | 25 | TOUCH_SELECTED | [files.rs](../abi/files.rs) | [execute](../user/novafs/files/selected.rs#L216) | — |
 | fichiers | 26 | PUBLISH_COPY | [files.rs](../abi/files.rs) | [execute](../user/novafs/files/selected.rs#L216) | — |
 | fichiers | 27 | COPY_RANGE | [files.rs](../abi/files.rs) | [execute](../user/novafs/files/selected.rs#L216) | — |
 | fichiers | 30 | PUBLISH_TEXT | [files.rs](../abi/files.rs) | [execute](../user/novafs/files/selected.rs#L216) | — |
-| fichiers | 28 | READ_PAGE | [files.rs](../abi/files.rs) | [read_page](../user/novafs/files.rs#L733) | — |
+| fichiers | 28 | READ_PAGE | [files.rs](../abi/files.rs) | [read_page](../user/novafs/files.rs#L745) | — |
 | bloc | 1 | INFO | [block.rs](../abi/block.rs) | [driver](../user/storage/disk.rs#L13) | — |
 | bloc | 2 | READ | [block.rs](../abi/block.rs) | [driver](../user/storage/disk.rs#L13) | — |
 | bloc | 3 | WRITE | [block.rs](../abi/block.rs) | [driver](../user/storage/disk.rs#L13) | — |
@@ -136,20 +136,20 @@ Le courtier tmp sérialise les opérations internes CREATE, REMOVE et IO dans un
 | tmp | 1 | CREATE | [tmp.rs](../abi/tmp.rs) | [serve_tmp](../user/novafs/files/temporary.rs#L235) | — |
 | tmp | 2 | REMOVE | [tmp.rs](../abi/tmp.rs) | [serve_tmp](../user/novafs/files/temporary.rs#L235) | — |
 | tmp | 3 | IO | [tmp.rs](../abi/tmp.rs) | [serve_tmp](../user/novafs/files/temporary.rs#L235) | — |
-| edition | 1 | INFO | [vi_wire.rs](../../components/libraries/vi_wire.rs) | [reply](../../components/shell/vi.rs#L275) | — |
-| edition | 2 | READ | [vi_wire.rs](../../components/libraries/vi_wire.rs) | [reply](../../components/shell/vi.rs#L275) | — |
-| edition | 3 | KEY | [vi_wire.rs](../../components/libraries/vi_wire.rs) | [reply](../../components/shell/vi.rs#L275) | — |
-| edition | 4 | BEGIN | [vi_wire.rs](../../components/libraries/vi_wire.rs) | [reply](../../components/shell/vi.rs#L275) | — |
-| edition | 5 | NAME | [vi_wire.rs](../../components/libraries/vi_wire.rs) | [reply](../../components/shell/vi.rs#L275) | — |
-| edition | 6 | TEXT | [vi_wire.rs](../../components/libraries/vi_wire.rs) | [reply](../../components/shell/vi.rs#L275) | — |
-| edition | 7 | SAVE | [vi_wire.rs](../../components/libraries/vi_wire.rs) | [reply](../../components/shell/vi.rs#L275) | — |
-| edition | 8 | FIN | [vi_wire.rs](../../components/libraries/vi_wire.rs) | [reply](../../components/shell/vi.rs#L275) | — |
-| edition | 9 | VIEW | [vi_wire.rs](../../components/libraries/vi_wire.rs) | [reply](../../components/shell/vi.rs#L275) | — |
-| edition | 10 | LOCATE | [vi_wire.rs](../../components/libraries/vi_wire.rs) | [reply](../../components/shell/vi.rs#L275) | — |
-| edition | 11 | CLEAR_TAIL | [vi_wire.rs](../../components/libraries/vi_wire.rs) | [reply](../../components/shell/vi.rs#L275) | — |
-| edition | 12 | VERIFY | [vi_wire.rs](../../components/libraries/vi_wire.rs) | [reply](../../components/shell/vi.rs#L275) | — |
-| edition | 13 | PATCH_PREFIX | [vi_wire.rs](../../components/libraries/vi_wire.rs) | [reply](../../components/shell/vi.rs#L275) | — |
-| edition | 14 | FEATURES | [vi_wire.rs](../../components/libraries/vi_wire.rs) | [reply](../../components/shell/vi.rs#L275) | — |
+| edition | 1 | INFO | [vi_wire.rs](../../components/libraries/vi_wire.rs) | [reply](../../components/shell/vi.rs#L281) | — |
+| edition | 2 | READ | [vi_wire.rs](../../components/libraries/vi_wire.rs) | [reply](../../components/shell/vi.rs#L281) | — |
+| edition | 3 | KEY | [vi_wire.rs](../../components/libraries/vi_wire.rs) | [reply](../../components/shell/vi.rs#L281) | — |
+| edition | 4 | BEGIN | [vi_wire.rs](../../components/libraries/vi_wire.rs) | [reply](../../components/shell/vi.rs#L281) | — |
+| edition | 5 | NAME | [vi_wire.rs](../../components/libraries/vi_wire.rs) | [reply](../../components/shell/vi.rs#L281) | — |
+| edition | 6 | TEXT | [vi_wire.rs](../../components/libraries/vi_wire.rs) | [reply](../../components/shell/vi.rs#L281) | — |
+| edition | 7 | SAVE | [vi_wire.rs](../../components/libraries/vi_wire.rs) | [reply](../../components/shell/vi.rs#L281) | — |
+| edition | 8 | FIN | [vi_wire.rs](../../components/libraries/vi_wire.rs) | [reply](../../components/shell/vi.rs#L281) | — |
+| edition | 9 | VIEW | [vi_wire.rs](../../components/libraries/vi_wire.rs) | [reply](../../components/shell/vi.rs#L281) | — |
+| edition | 10 | LOCATE | [vi_wire.rs](../../components/libraries/vi_wire.rs) | [reply](../../components/shell/vi.rs#L281) | — |
+| edition | 11 | CLEAR_TAIL | [vi_wire.rs](../../components/libraries/vi_wire.rs) | [reply](../../components/shell/vi.rs#L281) | — |
+| edition | 12 | VERIFY | [vi_wire.rs](../../components/libraries/vi_wire.rs) | [reply](../../components/shell/vi.rs#L281) | — |
+| edition | 13 | PATCH_PREFIX | [vi_wire.rs](../../components/libraries/vi_wire.rs) | [reply](../../components/shell/vi.rs#L281) | — |
+| edition | 14 | FEATURES | [vi_wire.rs](../../components/libraries/vi_wire.rs) | [reply](../../components/shell/vi.rs#L281) | — |
 | cache | 1 | OPEN | [cache.rs](../abi/cache.rs) | [cache_operation](../user/novafs/files/cache.rs#L17) | — |
 | cache | 2 | READ | [cache.rs](../abi/cache.rs) | [cache_operation](../user/novafs/files/cache.rs#L17) | — |
 | cache | 3 | WRITE | [cache.rs](../abi/cache.rs) | [cache_operation](../user/novafs/files/cache.rs#L17) | — |
