@@ -12,12 +12,13 @@ pub const SCREEN: u8 = 65;
 /// la longueur est rendue. Format : module `accounts`. Aucun mot de passe n'y passe.
 pub const ACCOUNTS: u8 = 66;
 pub const ACCOUNT_BYTES: usize = 4096;
-/// Texte mis en forme : le port vaut STYLE, plus STYLE_BOLD, plus une couleur. Réservé au
-/// propriétaire de la session interactive (INPUT | OUTPUT | EDIT). La forme s'arrête avec le texte.
+/// Texte mis en forme : le port vaut STYLE, plus STYLE_BOLD ou STYLE_UNDERLINE, plus une
+/// couleur. Réservé au propriétaire de la session interactive (INPUT | OUTPUT | EDIT). La forme s'arrête avec le texte.
 pub const STYLE: u64 = 0x100;
 /// Couleur présente. Les trois bits de poids faible suivent l'ordre ANSI, de noir (0) à blanc (7).
 pub const STYLE_COLOR: u64 = 0x08;
 pub const STYLE_BOLD: u64 = 0x10;
+pub const STYLE_UNDERLINE: u64 = 0x20;
 /// Mot de configuration de nsh : 1 lorsque sa session s'affiche sur l'écran du PC.
 pub const PC_SCREEN: usize = 10;
 pub const ENTER_SCREEN: u64 = 0;
