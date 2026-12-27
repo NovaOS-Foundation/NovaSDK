@@ -138,10 +138,15 @@ pub mod accounts {
     /// Champ : nom de la clé. La première fait exiger une clé à chaque connexion.
     pub const KEY_ADD: u8 = 25;
     pub const KEY_REMOVE: u8 = 26;
-    /// Champ : nom d'un compte, dont un administrateur retire toutes les clés.
+    /// Champ : nom d'un compte, dont un administrateur retire les clés et les codes à 6 chiffres.
     pub const KEY_FREE: u8 = 27;
     /// Champs : nom, puis méthode exigée à partir de sa prochaine connexion, vide pour aucune.
     pub const REQUIRE: u8 = 28;
+    /// Sans champ. Un si une application donne des codes à 6 chiffres pour ce compte.
+    pub const TOTP: u8 = 29;
+    /// Sans champ. Remplace ses clés de sécurité, s'il en a.
+    pub const TOTP_ADD: u8 = 30;
+    pub const TOTP_REMOVE: u8 = 31;
     pub const TABLE_BYTES: usize = 16 * 1024;
     pub const DURATION_DEFAULT: u8 = 15;
     pub const DURATION_MAX: u8 = 60;
@@ -188,6 +193,9 @@ pub mod accounts {
     pub const KEY_FALSE: u8 = 26;
     /// Un administrateur exige cette méthode.
     pub const REQUIRED: u8 = 27;
+    pub const NO_TOTP: u8 = 28;
+    /// L'heure du PC est inconnue : aucun code à 6 chiffres ne peut être vérifié.
+    pub const NO_CLOCK: u8 = 29;
     pub const HEADER: usize = 5;
 }
 
