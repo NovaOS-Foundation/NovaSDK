@@ -95,7 +95,8 @@ pub mod accounts {
     pub const LOGIN: u8 = 2;
     pub const LOGOUT: u8 = 3;
     pub const LOCK: u8 = 4;
-    /// Champs : nom, puis « 1 » pour un administrateur. Le premier compte l'est toujours.
+    /// Champs : nom, puis « 1 » pour un administrateur, puis méthode exigée. Le premier compte est
+    /// toujours administrateur.
     pub const ADD: u8 = 5;
     pub const DELETE: u8 = 6;
     pub const SUSPEND: u8 = 7;
@@ -108,7 +109,7 @@ pub mod accounts {
     pub const JOIN: u8 = 12;
     pub const LEAVE: u8 = 13;
     /// Champ : rang de la première ligne. Le nombre rendu est le total.
-    /// Nom, 1 pour un administrateur, 1 si suspendu, groupes.
+    /// Nom, 1 pour un administrateur, 1 si suspendu, groupes, méthode exigée.
     pub const LIST: u8 = 14;
     /// Même champ. Heure UTC, action, auteur, cible, nombre.
     pub const AUDIT: u8 = 15;
@@ -132,6 +133,15 @@ pub mod accounts {
     pub const TABLE_WRITE: u8 = 22;
     /// Nom de même.
     pub const TABLE_DELETE: u8 = 23;
+    /// Sans champ. Noms des clés de sécurité de son compte, un par ligne.
+    pub const KEYS: u8 = 24;
+    /// Champ : nom de la clé. La première fait exiger une clé à chaque connexion.
+    pub const KEY_ADD: u8 = 25;
+    pub const KEY_REMOVE: u8 = 26;
+    /// Champ : nom d'un compte, dont un administrateur retire toutes les clés.
+    pub const KEY_FREE: u8 = 27;
+    /// Champs : nom, puis méthode exigée à partir de sa prochaine connexion, vide pour aucune.
+    pub const REQUIRE: u8 = 28;
     pub const TABLE_BYTES: usize = 16 * 1024;
     pub const DURATION_DEFAULT: u8 = 15;
     pub const DURATION_MAX: u8 = 60;
@@ -163,6 +173,21 @@ pub mod accounts {
     pub const PASSWORD_LENGTH: u8 = 18;
     /// Ce compte n'a pas de table crontab.
     pub const NO_TABLE: u8 = 19;
+    /// Ce compte n'a pas de clé de sécurité.
+    pub const NO_SECURITY_KEY: u8 = 20;
+    /// Clé de sécurité retirée, muette ou pas touchée à temps.
+    pub const KEY_GONE: u8 = 21;
+    /// Clé sans FIDO2, sans hmac-secret, ou qui exige son code à chaque usage.
+    pub const KEY_UNSUITABLE: u8 = 22;
+    /// Elle exige son code PIN pour une inscription.
+    pub const KEY_PIN: u8 = 23;
+    pub const KEY_KNOWN: u8 = 24;
+    /// Elle n'est pas inscrite pour ce compte.
+    pub const KEY_UNKNOWN: u8 = 25;
+    /// Sa réponse est mal formée, mal signée ou rejouée.
+    pub const KEY_FALSE: u8 = 26;
+    /// Un administrateur exige cette méthode.
+    pub const REQUIRED: u8 = 27;
     pub const HEADER: usize = 5;
 }
 
