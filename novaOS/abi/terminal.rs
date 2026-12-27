@@ -147,6 +147,11 @@ pub mod accounts {
     /// Sans champ. Remplace ses clés de sécurité, s'il en a.
     pub const TOTP_ADD: u8 = 30;
     pub const TOTP_REMOVE: u8 = 31;
+    /// Cartes à puce PIV, mêmes règles que `KEYS`, `KEY_ADD` et `KEY_REMOVE`. Les unes
+    /// remplacent les autres.
+    pub const CARDS: u8 = 32;
+    pub const CARD_ADD: u8 = 33;
+    pub const CARD_REMOVE: u8 = 34;
     pub const TABLE_BYTES: usize = 16 * 1024;
     pub const DURATION_DEFAULT: u8 = 15;
     pub const DURATION_MAX: u8 = 60;
@@ -196,6 +201,11 @@ pub mod accounts {
     pub const NO_TOTP: u8 = 28;
     /// L'heure du PC est inconnue : aucun code à 6 chiffres ne peut être vérifié.
     pub const NO_CLOCK: u8 = 29;
+    pub const PIN_FALSE: u8 = 30;
+    pub const PIN_BLOCKED: u8 = 31;
+    /// Carte sans clé utilisable, préparée par un autre outil : NovaOS n'y crée rien.
+    pub const CARD_MANAGED: u8 = 32;
+    pub const CARD_UNSUITABLE: u8 = 33;
     pub const HEADER: usize = 5;
 }
 
