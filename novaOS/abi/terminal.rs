@@ -109,7 +109,7 @@ pub mod accounts {
     pub const JOIN: u8 = 12;
     pub const LEAVE: u8 = 13;
     /// Champ : rang de la première ligne. Le nombre rendu est le total.
-    /// Nom, 1 pour un administrateur, 1 si suspendu, groupes, méthode exigée.
+    /// Nom, 1 pour un administrateur, 1 si suspendu, groupes, méthode exigée, 1 si ses ports USB sont bloqués.
     pub const LIST: u8 = 14;
     /// Même champ. Heure UTC, action, auteur, cible, nombre.
     pub const AUDIT: u8 = 15;
@@ -152,6 +152,11 @@ pub mod accounts {
     pub const CARDS: u8 = 32;
     pub const CARD_ADD: u8 = 33;
     pub const CARD_REMOVE: u8 = 34;
+    /// Sans champ. Ports USB bloqués : 1 pour tout le serveur, plus 2 pour son compte.
+    pub const USB_STATE: u8 = 35;
+    /// Champ : nom d'un compte, ou aucun pour tout le serveur. Pour un administrateur.
+    pub const USB_BLOCK: u8 = 36;
+    pub const USB_ALLOW: u8 = 37;
     pub const TABLE_BYTES: usize = 16 * 1024;
     pub const DURATION_DEFAULT: u8 = 15;
     pub const DURATION_MAX: u8 = 60;

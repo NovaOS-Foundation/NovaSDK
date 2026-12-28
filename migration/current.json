@@ -222,10 +222,10 @@
     "sha256": "2babd96f025f8343680dc59cf2296eb60289761926682de38bc5cc194643a46c"
   },
   "novaOS/abi/terminal.rs": {
-    "blob": "59286acc8c29e54b0647f7222c8fd05153e978a8",
-    "bytes": 10454,
+    "blob": "a82137596779e54d80f2df3121b0e846e5d4667c",
+    "bytes": 10767,
     "mode": "100644",
-    "sha256": "b7459a0ea1bec5df233aa9abfd0c7aab479c34c6cc034db1fa537eefc87891fc"
+    "sha256": "ab0d42b94d8f2bd808779beb263c9badd16bf3927e5bbefb0de0a6759413b308"
   },
   "novaOS/abi/tmp.rs": {
     "blob": "3f84c942292ac46ef17601f56625172d5c7c6569",
